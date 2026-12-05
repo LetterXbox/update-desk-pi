@@ -1,0 +1,25 @@
+[package]
+name = "ud-secrets"
+description = "Update Desk credential storage: API keys, secret stores and the credential journal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+getrandom.workspace = true
+nix = { workspace = true, features = ["user", "dir"] }
+secrecy.workspace = true
+thiserror.workspace = true
+ud-core.workspace = true
+ud-root-proto.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+chrono.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

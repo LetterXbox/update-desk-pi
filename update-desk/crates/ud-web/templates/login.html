@@ -1,0 +1,11 @@
+{% extends "plain_base.html" %}
+{% block title %}Sign in · Update Desk{% endblock %}
+{% block content %}
+<section class="panel">
+  <form method="post" action="/login">
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus></div>
+    {% if let Some(e) = error %}<p class="status bad" role="alert">{{ e }}</p>{% endif %}
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

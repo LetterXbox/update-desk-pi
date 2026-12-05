@@ -1,0 +1,10 @@
+{
+  "name": "update-desk-pi-extension",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "description": "Update Desk's bounded tools for Pi (DESIGN 7.4). No dependencies of its own.",
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  }
+}

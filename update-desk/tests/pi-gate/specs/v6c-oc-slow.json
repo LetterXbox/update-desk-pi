@@ -1,0 +1,1 @@
+{"label":"v6c-oc-slow","api":"openai-completions","profile":"conntest","scenario":"prompt2","model":{"promptCache":{"short":30},"cost":{"input":10,"output":10,"cacheRead":1,"cacheWrite":12.5},"contextWindow":2000000},"settleTimeout":120,"hold":5,"providers":[{"name":"primary","behavior":"ok","deltas":14,"delta-ms":5000,"usage-input":1000000,"slow-from":2}],"settings":"default"}

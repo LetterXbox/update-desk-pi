@@ -1,0 +1,1 @@
+{"label": "b1-openai54m", "profile": "conntest", "scenario": "prompt", "providers": [{"name": "primary", "behavior": "ok"}], "settleTimeout": 30, "hold": 1, "api": "openai-responses", "provider": "openai", "modelId": "gpt-5.4-mini", "keyEnv": "OPENAI_API_KEY", "keyPrefix": "sk-ud-test-"}

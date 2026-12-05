@@ -1,0 +1,15 @@
+host = "demo-local"
+id = "demo-node"
+kind = "app"
+name = "Node.js runtime"
+
+[installed]
+program = "node"
+template = "registry_version"
+
+[upstream]
+adapter = "http_json"
+channel = "stable"
+pointer = "/version"
+scheme = "semver"
+url = "https://releases.example/node/latest.json"

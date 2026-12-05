@@ -1,0 +1,33 @@
+[package]
+name = "ud-core"
+description = "Update Desk pure core: versions, templates, hosts, catalog"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+aho-corasick.workspace = true
+base64.workspace = true
+chrono.workspace = true
+icu_normalizer.workspace = true
+pep440_rs.workspace = true
+regex.workspace = true
+semver.workspace = true
+serde.workspace = true
+sha2.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+# The refused backup paths, shared with the root wrapper (PLAN Task 27
+# Part D2a). Small: serde, sha2 and subtle, already here or in the lock.
+ud-root-proto.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

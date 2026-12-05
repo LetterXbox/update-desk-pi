@@ -1,0 +1,26 @@
+[package]
+name = "ud-read"
+description = "Update Desk read contract (DESIGN 3.7.0): descriptor-relative reads beneath a root, locally and in the staged read helper"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# Kept small and free of the desk's other crates: the same code is the
+# read helper staged on remote hosts, built for Linux and macOS.
+[dependencies]
+nix.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[[bin]]
+name = "ud-read-helper"
+path = "src/bin/ud-read-helper.rs"
+
+[lints]
+workspace = true

@@ -1,0 +1,150 @@
+# Probe registry (DESIGN 3.1). Reviewed like code and compiled into the
+# binary. Bump `rev` on every change: observations record the registry
+# revision they were taken under.
+#
+# A program may be used only for the capability whose section names it.
+# Each entry states why its fixed argv has no side effects. Basename
+# matching identifies which entry applies; it does not prove executable
+# identity, so owner-entered paths are an owner decision.
+
+rev = 8
+
+# --- version: argv that prints the program's version ----------------------
+
+[version.node]
+argv = ["--version"]
+parser = { regex = '^v(\d+\.\d+\.\d+\S*)' }
+side_effects = "Node.js prints its own version string and exits before loading any script or module."
+
+[version.npm]
+argv = ["--version"]
+parser = "first_line"
+side_effects = "npm prints its own version and exits; it does not read the project or contact the registry for --version."
+
+[version.python3]
+argv = ["--version"]
+parser = { regex = '^Python (\S+)' }
+side_effects = "The interpreter prints its version and exits before running any code or site imports."
+
+[version.git]
+argv = ["--version"]
+parser = { regex = '^git version (\S+)' }
+side_effects = "git prints its version and exits; no repository is opened."
+
+[version.rustc]
+argv = ["--version"]
+parser = { regex = '^rustc (\S+)' }
+side_effects = "rustc prints its version and exits without compiling anything."
+
+[version.docker]
+argv = ["--version"]
+parser = { regex = '^Docker version ([^,\s]+)' }
+side_effects = "Prints the client version only; it does not contact the Docker daemon."
+
+[version.pi]
+argv = ["--version"]
+parser = { regex = '^(\d+\.\d+\.\d+\S*)' }
+side_effects = "Pi prints its version and exits; the Pi 1.4.0 gate (V8) observed no files created and no network attempt."
+
+# --- hash: argv that hashes one named file ({file} is replaced) ------------
+
+[hash.sha256sum]
+argv = ["-b", "--", "{file}"]
+algorithm = "sha256"
+parser = { regex = '^([0-9a-f]{64}) ' }
+side_effects = "Reads the named file and prints its SHA-256; writes nothing."
+
+[hash.shasum]
+argv = ["-a", "256", "-b", "--", "{file}"]
+algorithm = "sha256"
+parser = { regex = '^([0-9a-f]{64}) ' }
+side_effects = "macOS's shasum (Perl) reads the named file and prints its SHA-256; writes nothing."
+
+[hash.sha512sum]
+argv = ["-b", "--", "{file}"]
+algorithm = "sha512"
+parser = { regex = '^([0-9a-f]{128}) ' }
+side_effects = "Reads the named file and prints its SHA-512; writes nothing."
+
+# --- quiescence: advisory probes per resource kind (DESIGN 5.2) ------------
+
+[quiescence.dpkg]
+program = "fuser"
+argv = ["/var/lib/dpkg/lock-frontend"]
+side_effects = "Reports which processes have the dpkg lock file open by reading /proc; without -k it sends no signal. Advisory only: it cannot see every process and never lifts a quarantine."
+
+[quiescence.npm_global]
+program = "pgrep"
+argv = ["-f", "--"]
+argument = "artifact_path"
+side_effects = "Lists processes whose command line matches the frozen artifact path (regex-escaped) by reading /proc; sends no signal. Local hosts only: over SSH the remote shell's own command line contains the path. Advisory only: an installer's children need not keep the artifact argument, so it cannot see every process and never lifts a quarantine."
+
+# --- explore: read-only listings the assistant may run (DESIGN 7.8) ---------
+#
+# Exploration runs only these argv shapes, exactly, and a program's
+# `[version.*]` argv. Each entry states its execution contract: every command
+# runs from `/` with the fixed environment (the transport enforces both),
+# and the entry says what else the program loads, whether it touches the
+# network, and what it writes. An entry whose contract cannot be met is not
+# admitted. `{py_metadata_reader}` is the fixed `importlib.metadata` reader
+# of the `pip_version` and `pip_list` templates. npm has no entry: `npm ls`
+# writes logs and may check for an npm update over the network (review
+# P63-C4); its listing stays the owner-run `npm_global_list`.
+
+[explore.dpkg-query]
+argv = [["--showformat=${Package}\t${Version}\t${db:Status-Abbrev}\n", "--show"]]
+cwd = "/"
+env = []
+config_files = "dpkg-query reads the dpkg status database under /var/lib/dpkg and its dpkg.cfg; no user configuration."
+network = "None: dpkg-query only reads the local package database."
+fs_effects = "None: it takes no lock and writes nothing."
+side_effects = "Lists installed Debian packages with their versions and status."
+
+[explore.python3]
+argv = [["-c", "{py_metadata_reader}", "list"]]
+cwd = "/"
+env = []
+config_files = "Python starts normally, so the account's site and user start-up files run as whenever it runs Python (owner decision 14); from / no local module shadows the reader's imports."
+network = "None from the reader: importlib.metadata reads installed distributions' metadata files. Start-up hooks the account installed run as whenever it runs Python (owner decision 14) and are outside this contract."
+fs_effects = "None from the reader, which imports only the standard library (shipped compiled); checked by a process test with a temporary home. Account start-up hooks are outside this contract."
+side_effects = "Lists installed Python distributions and versions through importlib.metadata, as the pip_list template does."
+
+# --- os: OS package evidence (DESIGN 3.7.3) ---------------------------------
+#
+# The two commands behind an `os_packages` row, each with its execution
+# contract. The product never runs `apt update`: lists come from the host's
+# own refresh. A run keyed by purpose names its program, so `env` can set
+# `LC_ALL=C` for the simulation's English summary without becoming a
+# general program.
+
+[os.apt-config]
+program = "apt-config"
+argv = ["dump", "APT::Periodic::Update-Package-Lists", "APT::Update::Error-Mode", "Binary"]
+cwd = "/"
+config_files = "apt-config reads APT's configuration under /etc/apt (apt.conf, apt.conf.d) and APT_CONFIG if the fixed environment had it, which it does not."
+network = "None: dump prints configuration and contacts nothing."
+fs_effects = "None: it takes no lock and writes nothing."
+side_effects = "Prints the periodic list refresh setting, the update error mode and any per-program overrides."
+
+[os.apt-simulate]
+program = "env"
+argv = ["LC_ALL=C", "apt-get", "-s", "-o", "Debug::NoLocking=true", "-o", "APT::Get::Show-User-Simulation-Note=false", "upgrade"]
+cwd = "/"
+config_files = "apt-get reads APT's configuration under /etc/apt, the package lists under /var/lib/apt/lists and the dpkg status database; env only sets LC_ALL=C and runs it."
+network = "None: a simulation resolves against the lists already on disk and downloads nothing."
+fs_effects = "None: -s simulates, Debug::NoLocking takes no lock, and as a simulation it writes no state, cache or log."
+side_effects = "Prints what an upgrade would install, remove and keep back, and its summary line; nothing is changed."
+
+[os.apt-partial]
+program = "sudo"
+argv = ["-n", "/usr/bin/ls", "-1A", "/var/lib/apt/lists/partial"]
+cwd = "/"
+config_files = "ls reads only the named directory. sudo consults the host's sudo policy, as the host configures it (sudoers files, and any plugin or PAM stack the host set up); -n never prompts, so the command fails unless that policy already allows it without a password, by the owner's rule or a broader permission the account has."
+network = "None from ls, which lists one local directory. sudo's own policy lookup, logging and session handling are host-configured and may use the network if the host set them up so (for example remote policy or logging)."
+fs_effects = "ls writes nothing. sudo's logging and session handling are host-configured (for example a journal line, or a PAM session module) and may write what the host's configuration makes them write."
+side_effects = "Lists apt's partial/ download directory as root, only when the desk's own account cannot read it; the desk uses only whether anything was printed (DESIGN 3.7.3)."
+
+[apt]
+# Stamps read for the last recorded list refresh, in the periodic root.
+# `update-success-stamp` joins only after VM stage A (DESIGN 3.7.3).
+supported_stamps = ["update-stamp"]

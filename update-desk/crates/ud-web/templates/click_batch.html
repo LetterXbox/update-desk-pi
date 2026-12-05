@@ -1,0 +1,52 @@
+{% extends "owner_base.html" %}
+{% block title %}Batch {{ batch_id }} · Update Desk{% endblock %}
+{% block content %}
+<section class="panel wide" aria-labelledby="cb-h" id="batch"{% if refresh %} data-refresh{% endif %}>
+  <h2 id="cb-h">Batch {{ batch_id }}</h2>
+  <p class="note">Clicked {{ created }}. Your click on Update fixed what each item updates, its target and the origin of its packages. The desk runs the update itself, with no model: it backs up, updates, verifies and, if verification fails, saves an incident record and restores. An item not started by {{ expires }} ends <i>expired, not started</i>.</p>
+  <div class="scroll-x">
+  <table>
+    <thead><tr><th scope="col">App</th><th scope="col">Host</th><th scope="col">Runs as</th><th scope="col">Installed</th><th scope="col">Target</th><th scope="col">State</th></tr></thead>
+    <tbody>
+{% for i in items %}
+      <tr><td>{{ i.name }}</td><td>{{ i.host }}</td><td>{{ i.account }}</td><td class="ver">{{ i.installed }}</td><td class="ver">{{ i.target }}</td><td data-item="{{ i.item_id }}"><span class="item-state">{{ i.state }}</span>{% if i.needs_decision %} <span class="cap">(needs your decision; its lock is held until then)</span>{% endif %}{% if !i.detail.is_empty() %}<br><span class="cap">{{ i.detail }}</span>{% endif %}{% if i.incomplete_packages %}
+        <p class="recovery">If dpkg still lists unpacked packages or pending triggers from this update, review that work on the host, run <code>dpkg --configure -a</code> when it is appropriate to configure all pending packages, then re-check the host in Update Desk.</p>{% endif %}{% for h in i.holds %}
+        <div class="hold-decision row"><span class="cap">Quarantined: <code>{{ h.resource }}</code> since {{ h.since }} · hold {{ h.hold_id }} · generation {{ h.generation }}. The host is held for your decision: nothing else runs on it until then. Check the host yourself first.</span>{% if h.restorable %}
+          <button type="button" data-post="/api/holds/{{ h.hold_id }}/restore" data-body-generation="{{ h.generation }}" data-ack-field="attested" data-confirm="I have checked that the earlier installer has finished: nothing this run started is still running on the host. Restore the run's backup and confirm the version before the run (hold {{ h.hold_id }}, generation {{ h.generation }})?">Restore…</button>{% else if !h.archives.is_empty() %}
+          <span class="cap">{{ h.archives }}</span>{% endif %}
+          <button type="button" data-post="/api/holds/{{ h.hold_id }}/accept" data-body-generation="{{ h.generation }}" data-ack-field="attested" data-confirm="I accept the host as it is: nothing this run started is still running, and I keep its state. Release the host's lock (hold {{ h.hold_id }}, generation {{ h.generation }})?">Accept the host as it is…</button></div>{% endfor %}{% if i.stoppable %}
+        <form method="post" action="/batches/{{ batch_id }}/items/{{ i.item_id }}/stop">
+          <input type="hidden" name="csrf" value="{{ c.csrf }}">
+          <button type="submit">Stop</button>
+        </form>{% endif %}</td></tr>
+{% if !i.verifications.is_empty() || !i.claims.is_empty() || i.incident.is_some() %}
+      <tr><td colspan="6">
+{% for v in i.verifications %}
+        <p class="desk-verdict">Desk verification of {{ v.what }}: <b>{% if v.passed %}passed{% else %}failed{% endif %}</b>{% for f in v.failures %}<br><span class="cap">{{ f }}</span>{% endfor %}</p>
+{% endfor %}
+{% for p in i.claims %}{% if p.desk %}
+        <p class="desk-step">The desk's {{ p.step }}: {{ p.outcome }}{% if !p.summary.is_empty() %}: {{ p.summary }}{% endif %}</p>{% else %}
+        <p class="pi-claim"><span class="badge-assistant">Pi's claim, not verified</span> {{ p.step }}: {{ p.outcome }}{% if !p.summary.is_empty() %}: {{ p.summary }}{% endif %}</p>{% endif %}
+{% endfor %}
+{% if i.pi_claims %}
+        <p class="cap">What Pi reported is its claim. The desk's verification decides the item's state.</p>
+{% endif %}
+{% if let Some(x) = i.incident %}
+        <p class="incident">{{ x }}</p>
+{% endif %}
+      </td></tr>
+{% endif %}
+{% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% if batch_stoppable %}
+  <form method="post" action="/batches/{{ batch_id }}/stop">
+    <input type="hidden" name="csrf" value="{{ c.csrf }}">
+    <button type="submit">Stop batch</button>
+    <span class="cap">Stops the running item, as its own Stop does, and cancels the items not yet started.</span>
+  </form>
+{% endif %}
+</section>
+<p id="batch-status" class="visually-hidden" role="status"></p>
+{% endblock %}

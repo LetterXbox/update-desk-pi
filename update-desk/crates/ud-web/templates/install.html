@@ -1,0 +1,71 @@
+{% extends "owner_base.html" %}
+{% block title %}Install bundle · {{ v.host_id }} · Update Desk{% endblock %}
+{% block content %}
+<section class="panel wide" aria-labelledby="i-h">
+  <h2 id="i-h">Root wrapper install bundle · {{ v.host_id }}</h2>
+  <p class="note">Update Desk never installs anything on a host. To let it run updates there, copy the three files below to the host, then run the command as root in the folder that holds them. The command checks everything before it changes anything, refuses a path that is not root's alone, and can be run again. Until the wrapper is installed and the host is re-checked, the host's root-needing items stay monitor only; until the account helper is installed, its user-level items do not start.</p>
+  <h3 id="storage-h">User files</h3>
+  <form method="post" action="/hosts/{{ v.host_id }}/user-storage" aria-labelledby="storage-h">
+    <input type="hidden" name="csrf" value="{{ c.csrf }}">
+    <input type="hidden" name="destination" value="{{ v.destination }}">
+    <label><input type="checkbox" name="network"{% if v.user_files_on_network %} checked{% endif %}> User files are on network storage</label>
+    <button type="submit">Save</button>
+  </form>
+  <p class="note">Tick this only if user accounts' files on this host are on network storage the root wrapper cannot read; their updates then rest on the account's own evidence when the root check cannot run, and say so.</p>
+  <p class="note">Trust assumption: Administrators must not use Pi’s identity for administrative sessions or authenticate privileged operations on its behalf.</p>
+  <h3 id="outside-h">Other package managers</h3>
+  <p class="note" id="outside-changes">Another package manager can change this host while the desk updates or restores an apt item. Before each of its changes (apt’s package step, its own configure and trigger stage, a path restore, a unit’s stop, start or restart) the desk’s root wrapper compares the packages it expects with dpkg’s record while it holds dpkg’s frontend lock, and keeps the lock through the change. A difference stops the work: nothing more is changed, and the host waits for your decision. The lock covers package managers that honour it (dpkg, apt and the tools built on them), not a root process that writes files directly or takes only dpkg’s database lock. The lock passes from apt back to the wrapper after apt exits, and between two of the wrapper’s calls: a change there is found by the next comparison, not prevented. Finding no difference does not prove that nothing else happened: a reinstall at the same version, a change that leaves the compared state as it was, or a change to a package outside the comparison goes unseen. Package scripts and apt’s own hooks still run as root, as they always do.</p>
+  <h3 id="limits-h">What the desk's updates do not cover</h3>
+  <ul aria-labelledby="limits-h" data-updater-limits>
+{% for l in limits %}
+    <li>{{ l }}</li>
+{% endfor %}
+  </ul>
+  {% if let Some(t) = v.trust_note.as_ref() %}
+  <p class="status" role="note">{{ t }}</p>
+  {% endif %}
+  {% if let Some(p) = v.problem.as_ref() %}
+  <p class="status bad" role="note">{{ p }}</p>
+  {% else %}{% if v.reauth %}
+  <p class="note">This page shows, or makes, the host's request key. Enter your password again to continue.</p>
+  <button type="button" data-reauth-reload>Enter password…</button>
+  {% else %}{% if v.create %}
+  <p class="note">This host has no install bundle yet. Creating it makes the host's request key, which signs every root request to it; the desk keeps it and shows it only on this page.</p>
+  <form method="post" action="/hosts/{{ v.host_id }}/install">
+    <input type="hidden" name="csrf" value="{{ c.csrf }}">
+    <input type="hidden" name="destination" value="{{ v.destination }}">
+    <button type="submit" class="primary">Create install bundle</button>
+  </form>
+  {% else %}{% if let Some(b) = v.bundle.as_ref() %}
+  <h3>1. Copy these files to the host</h3>
+  <ul>
+    <li><a href="/hosts/{{ v.host_id }}/install/ud-root" download="ud-root">ud-root</a>: the release wrapper, SHA-256 <code>{{ b.wrapper_sha256 }}</code>.</li>
+    <li><a href="/hosts/{{ v.host_id }}/install/ud-xfer" download="ud-xfer">ud-xfer</a>: the release account helper, SHA-256 <code>{{ b.xfer_sha256 }}</code>. The desk runs it as an item's account, never as root, to keep a user-level item's backup on the desk and put it back.</li>
+    <li><a href="/hosts/{{ v.host_id }}/install/script?bundle={{ b.generation }}" download="{{ b.script_name }}">{{ b.script_name }}</a>: the install script for this host. It holds the host's request key: keep it private and delete it once it succeeded.</li>
+  </ul>
+  <h3>2. Run this on the host</h3>
+  <pre><code>{{ b.command }}</code></pre>
+  <h3>Status</h3>
+  <p class="note">{{ b.status }}</p>
+  <h3>What it installs</h3>
+  <table>
+    <thead><tr><th scope="col">Path</th><th scope="col">Owner, mode</th><th scope="col">Content</th></tr></thead>
+    <tbody>
+{% for f in b.files %}
+      <tr><td><code>{{ f.0 }}</code></td><td class="ver">{{ f.1 }}</td><td>{% if f.2.is_empty() %}—{% else %}<code>{{ f.2 }}</code>{% endif %}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+  <p class="note">The request key file holds 64 hex digits that sign every root request to this host. Only this page and the script show it; it is never logged, and the assistant never sees it.</p>
+  <p class="note">Lingering (<code>loginctl enable-linger</code>) is enabled for: {{ b.accounts }}, on a host with systemd. Where <code>/usr/bin/apt-get</code> exists, <code>dpkg-repack</code> is installed with it if it is missing.</p>
+  <h3>Programs at fixed paths</h3>
+  <p class="note">The release wrapper runs each program only at this fixed path, owned by root and writable by no one else, as is every folder above it. A program missing there refuses only what needs it, which then stays monitor only. The last, the account helper, is run by the desk as an item's account, after checking the same of it and its SHA-256.</p>
+  <ul>{% for e in b.executables %}<li><code>{{ e.0 }}</code>: {{ e.1 }}</li>{% endfor %}</ul>
+  <details>
+    <summary>The script</summary>
+    <pre><code>{{ b.script.as_str() }}</code></pre>
+  </details>
+  {% endif %}{% endif %}{% endif %}{% endif %}
+  <p><a href="/monitoring">Back to Monitoring</a></p>
+</section>
+{% endblock %}

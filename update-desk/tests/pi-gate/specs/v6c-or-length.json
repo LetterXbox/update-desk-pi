@@ -1,0 +1,1 @@
+{"label": "v6c-or-length", "api": "openai-responses", "profile": "conntest", "scenario": "prompt", "settings": "default", "settleTimeout": 60, "hold": 2, "providers": [{"name": "primary", "behavior": "length"}]}

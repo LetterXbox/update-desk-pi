@@ -1,0 +1,16 @@
+# Synthetic example: a Python tool on an SSH host. pip cannot freeze an
+# artifact, so this record is inventory only (no update plan).
+id = "example-tool"
+name = "Example tool"
+kind = "app"
+host = "demo-remote"
+
+[installed]
+template = "pip_version"
+package = "example-tool"
+
+[upstream]
+adapter = "pypi"
+package = "example-tool"
+scheme = "pep440"
+channel = "stable"

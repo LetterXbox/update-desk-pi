@@ -1,0 +1,27 @@
+## Update Desk Pi: profile debian13-stock 1, family cloud: name service switch and userdb (Batch 2.1).
+## Synthetic fixture from VM-0 (2026-11-16): the generic cloud image, build 20261015, after its first cloud-init boot.
+## Packages: libnss-systemd 257.13-1~deb13u1 on netinst only.
+## Made by scripts/gen-profile-fixtures.py. Format: `### file <form> <path>` the
+## file's lines byte for byte, without those its consumer reads as blank or comment;
+## `### listing <dir>` names; `### absent <path>`; `### lines <key>` exact lines.
+## @PI@, @CONTROL@, @CONTROL_UID@, @CONTROL_HOME@ and @SESSION@ stand for the host's values.
+## /etc/nsswitch.conf: owned by no dpkg file list
+### file hash /etc/nsswitch.conf
+passwd:         files
+group:          files
+shadow:         files
+gshadow:        files
+hosts:          files myhostname resolve [!UNAVAIL=return] dns
+networks:       files
+protocols:      db files
+services:       db files
+ethers:         db files
+rpc:            db files
+netgroup:       nis
+### absent /etc/userdb
+### absent /run/userdb
+### absent /run/host/userdb
+### absent /usr/lib/userdb
+### absent /usr/local/lib/userdb
+### listing /run/systemd/userdb
+io.systemd.DynamicUser

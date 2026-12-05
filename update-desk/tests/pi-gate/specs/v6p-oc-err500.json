@@ -1,0 +1,1 @@
+{"label": "v6p-oc-err500", "api": "openai-completions", "profile": "conntest", "scenario": "prompt", "settleTimeout": 60, "hold": 2, "settingsOverride": {"retry": {"enabled": false, "provider": {"maxRetries": 2}}}, "providers": [{"name": "primary", "behavior": "err500"}]}

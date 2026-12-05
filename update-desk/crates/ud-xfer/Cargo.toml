@@ -1,0 +1,51 @@
+[package]
+name = "ud-xfer"
+description = "Update Desk account helper: user-level backups streamed to the desk, and their one-rename restore, run as the item's account"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# The helper is installed root-owned beside the wrapper and runs as the
+# item's account, without sudo (DESIGN 14.5 *As built (PLAN Task 28 Part
+# B2)*). No async runtime: like the wrapper, it is reviewed like code. Every
+# dependency is already the workspace's and in the lock:
+# - `rustix` (`fs`), for the descriptor-relative calls, `renameat2` and the
+#   extended attributes, as the wrapper's `paths` module uses them;
+# - `nix` with `user`, for the helper's own uid, gid and groups (an existing
+#   feature of the workspace's `nix`, which `ud-secrets` already selects),
+#   and `poll`, for the wait for a request's body (review P221-C2; a module
+#   of the same crate, no new dependency);
+# - `ud-root-proto`, for the shared path grammar, the refused paths, the
+#   probe's prefix, `PathKind` and the refusal codes, so the helper and the
+#   wrapper cannot drift on them.
+[dependencies]
+nix = { workspace = true, features = ["user", "poll"] }
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ud-root-proto.workspace = true
+
+[features]
+# Test-only (review P219-C1, C2, C3, C4): the hooks a request calls at
+# fixed points (`host::hooks`) and lower bounds. Off by default. The
+# release artifact built as documented (`cargo rustc --release -p ud-xfer
+# --bin ud-xfer -- -C target-feature=+crt-static`, no `--features`, no test
+# targets) has none of them; its scan checks for the marker a build with
+# them holds, as the wrapper's does.
+test-hooks = []
+
+# Enables `test-hooks` for this package's own tests only: dev-dependency
+# features are unified only when test targets are built.
+[dev-dependencies]
+ud-xfer = { path = ".", features = ["test-hooks"] }
+tempfile.workspace = true
+
+[[bin]]
+name = "ud-xfer"
+path = "src/main.rs"
+
+[lints]
+workspace = true

@@ -1,0 +1,1 @@
+{"label": "b6-openai-err500", "profile": "conntest", "scenario": "prompt", "settleTimeout": 60, "hold": 2, "providers": [{"name": "primary", "behavior": "err500"}], "api": "openai-responses", "provider": "openai", "modelId": "gpt-4.1-mini", "keyEnv": "OPENAI_API_KEY", "keyPrefix": "sk-ud-test-"}

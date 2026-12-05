@@ -1,0 +1,46 @@
+[package]
+name = "ud-assistant"
+description = "Update Desk assistant: provider catalog, endpoint validation, Pi configuration and the Pi RPC client and tool socket"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+# The update driver's trait (PLAN Task 28 Part C), as ud-exec declares it;
+# already a workspace dependency and in the lock.
+async-trait.workspace = true
+axum.workspace = true
+chrono.workspace = true
+getrandom.workspace = true
+nix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-std", "signal"] }
+toml.workspace = true
+tracing.workspace = true
+ud-adapters.workspace = true
+ud-core.workspace = true
+ud-exec.workspace = true
+# The wrapper's verbs and effect sets, for the update mode's `ud_root`
+# (PLAN Task 28 Part C); a workspace crate.
+ud-root-proto.workspace = true
+ud-secrets.workspace = true
+ud-store.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+# The run state machine's fake host, shared with ud-exec's tests (PLAN Task
+# 28 Part C), and the checker's TLS fake upstream; all already workspace
+# dependencies and in the lock.
+rusqlite.workspace = true
+rustls.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+tokio-rustls.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

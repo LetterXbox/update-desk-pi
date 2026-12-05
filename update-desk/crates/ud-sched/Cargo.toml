@@ -1,0 +1,23 @@
+[package]
+name = "ud-sched"
+description = "Update Desk daily check scheduler (checks only, never updates)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+ud-core.workspace = true
+ud-store.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

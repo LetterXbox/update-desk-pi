@@ -1,0 +1,1 @@
+{"label": "v6c-or-compact-overflow", "api": "openai-responses", "profile": "conntest", "scenario": "prompt2", "prompts": 3, "settleTimeout": 60, "hold": 2, "providers": [{"name": "primary", "behavior": "overflow", "behavior-only": 3, "reply-bytes": 100000}], "settings": "default"}

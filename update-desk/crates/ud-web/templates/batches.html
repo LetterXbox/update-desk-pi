@@ -1,0 +1,37 @@
+{% extends "owner_base.html" %}
+{% block title %}Batches · Update Desk{% endblock %}
+{% block content %}
+{% if !quarantined.is_empty() %}
+<section class="panel wide" aria-labelledby="q-h">
+  <h2 id="q-h">Quarantined resources</h2>
+  <p class="status bad">An earlier installer may still be running. Batches that need these resources wait until you lift the quarantine.</p>
+  <ul>{% for h in quarantined %}<li><code>{{ h.resource }}</code> · since {{ h.since }} · <a href="/batches/{{ h.batch_id }}">batch {{ h.batch_id }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+<section class="panel wide" aria-labelledby="b-h">
+  <h2 id="b-h">Batches</h2>
+  {% if batches.is_empty() %}<p class="note">No batches yet.</p>{% else %}
+  <table>
+    <thead><tr><th scope="col">Batch</th><th scope="col">State</th><th scope="col">Approved</th><th scope="col">Expires</th></tr></thead>
+    <tbody>
+{% for b in batches %}
+      <tr><td><a href="/batches/{{ b.batch_id }}">{{ b.batch_id }}</a></td><td>{{ b.state }}{% if b.stop_requested %} <span class="cap">(stop requested)</span>{% endif %}</td><td class="ver">{{ b.approved_at }}</td><td class="ver">{{ b.expires_at }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>{% if let Some(clicks) = clicks %}
+<section class="panel wide" aria-labelledby="u-h">
+  <h2 id="u-h">Update clicks</h2>
+  {% if clicks.is_empty() %}<p class="note">No Update clicks yet.</p>{% else %}
+  <table>
+    <thead><tr><th scope="col">Batch</th><th scope="col">Items</th><th scope="col">Clicked</th><th scope="col">State</th></tr></thead>
+    <tbody>
+{% for b in clicks %}
+      <tr><td><a href="/batches/{{ b.batch_id }}">{{ b.batch_id }}</a></td><td>{{ b.items }}</td><td class="ver">{{ b.created }}</td><td>pending</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>{% endif %}
+{% endblock %}

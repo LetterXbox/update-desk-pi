@@ -1,0 +1,18 @@
+[package]
+name = "ud-root-proto"
+description = "Update Desk root wrapper protocol: messages, canonical JSON, HMAC and argument grammars, shared by the wrapper and the desk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# Kept small: the root wrapper links this crate.
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+
+[lints]
+workspace = true

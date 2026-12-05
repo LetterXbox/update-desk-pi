@@ -1,0 +1,17 @@
+# Synthetic example: a component updated together with its parent app.
+id = "example-cli-plugin"
+name = "Example CLI plugin"
+kind = "component"
+host = "demo-local"
+parent = "example-cli"
+coordination_group = "example-cli"
+
+[installed]
+template = "npm_global_version"
+package = "@example/cli-plugin"
+
+[upstream]
+adapter = "npm_registry"
+package = "@example/cli-plugin"
+scheme = "semver"
+channel = "latest"

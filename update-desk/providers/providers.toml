@@ -1,0 +1,294 @@
+# Update Desk provider catalog (DESIGN 6.2), pinned to the validated Pi
+# version and compiled into the binary.
+#
+# An entry is enabled only when a gate run passed for its provider ID (or
+# "compatible" for a provider entry Update Desk adds) with its API mode.
+# Key variables are those in Pi 1.7.0's docs/providers.md table; default
+# base URLs are Pi 1.7.0's built-in model metadata. Built-in providers with
+# several API modes, account placeholders in their URL, OAuth logins or
+# cloud credentials are not listed (DESIGN 6.2).
+
+pi_version = "1.7.0"
+
+# PI-COMPATIBILITY, gate 0b (2026-12-02): passing provider/API pairs.
+[[gate]]
+provider = "compatible"
+api = "openai-completions"
+
+[[gate]]
+provider = "compatible"
+api = "openai-responses"
+
+[[gate]]
+provider = "openai"
+api = "openai-responses"
+
+# API modes the gate failed, with the reason shown.
+[[gate_failed]]
+api = "anthropic-messages"
+reason = "Not supported with this Pi version: it may send your key to another address"
+
+# Compatible endpoints: Update Desk adds this provider entry to models.json
+# with the owner's base URL, the API mode and apiKey "$UD_API_KEY".
+[[provider]]
+id = "openai-compatible"
+name = "OpenAI-compatible endpoint (Chat Completions)"
+pi_provider = "ud-compatible"
+key_env = "UD_API_KEY"
+base_url = "required"
+api = "openai-completions"
+compatible = true
+
+[[provider]]
+id = "openai-compatible-responses"
+name = "OpenAI-compatible endpoint (Responses)"
+pi_provider = "ud-compatible"
+key_env = "UD_API_KEY"
+base_url = "required"
+api = "openai-responses"
+compatible = true
+
+[[provider]]
+id = "anthropic-compatible"
+name = "Anthropic-compatible endpoint"
+pi_provider = "ud-compatible"
+key_env = "UD_API_KEY"
+base_url = "required"
+api = "anthropic-messages"
+compatible = true
+
+# Built-in providers: Pi's own provider ID; the key goes in its variable.
+[[provider]]
+id = "openai"
+name = "OpenAI"
+pi_provider = "openai"
+key_env = "OPENAI_API_KEY"
+base_url = "optional_override"
+default_base_url = "https://api.openai.com/v1"
+api = "openai-responses"
+key_prefix = "sk-"
+
+[[provider]]
+id = "anthropic"
+name = "Anthropic"
+pi_provider = "anthropic"
+key_env = "ANTHROPIC_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.anthropic.com"
+api = "anthropic-messages"
+
+[[provider]]
+id = "ant-ling"
+name = "Ant Ling"
+pi_provider = "ant-ling"
+key_env = "ANT_LING_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.ant-ling.com/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "baseten"
+name = "Baseten"
+pi_provider = "baseten"
+key_env = "BASETEN_API_KEY"
+base_url = "fixed"
+default_base_url = "https://inference.baseten.co/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "cerebras"
+name = "Cerebras"
+pi_provider = "cerebras"
+key_env = "CEREBRAS_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.cerebras.ai/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "deepseek"
+name = "DeepSeek"
+pi_provider = "deepseek"
+key_env = "DEEPSEEK_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.deepseek.com"
+api = "openai-completions"
+
+[[provider]]
+id = "google"
+name = "Google Gemini"
+pi_provider = "google"
+key_env = "GEMINI_API_KEY"
+base_url = "fixed"
+default_base_url = "https://generativelanguage.googleapis.com/v1beta"
+api = "google-generative-ai"
+
+[[provider]]
+id = "groq"
+name = "Groq"
+pi_provider = "groq"
+key_env = "GROQ_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.groq.com/openai/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "kimi-coding"
+name = "Kimi For Coding"
+pi_provider = "kimi-coding"
+key_env = "KIMI_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.kimi.com/coding/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "meta"
+name = "Meta"
+pi_provider = "meta"
+key_env = "META_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.meta.ai/v1"
+api = "openai-responses"
+
+[[provider]]
+id = "minimax"
+name = "MiniMax"
+pi_provider = "minimax"
+key_env = "MINIMAX_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.minimax.io/anthropic"
+api = "anthropic-messages"
+
+[[provider]]
+id = "minimax-cn"
+name = "MiniMax (China)"
+pi_provider = "minimax-cn"
+key_env = "MINIMAX_CN_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.minimaxi.com/anthropic"
+api = "anthropic-messages"
+
+[[provider]]
+id = "mistral"
+name = "Mistral"
+pi_provider = "mistral"
+key_env = "MISTRAL_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.mistral.ai"
+api = "mistral-conversations"
+
+[[provider]]
+id = "moonshotai"
+name = "Moonshot AI"
+pi_provider = "moonshotai"
+key_env = "MOONSHOT_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.moonshot.ai/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "moonshotai-cn"
+name = "Moonshot AI (China)"
+pi_provider = "moonshotai-cn"
+key_env = "MOONSHOT_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.moonshot.cn/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "nvidia"
+name = "NVIDIA NIM"
+pi_provider = "nvidia"
+key_env = "NVIDIA_API_KEY"
+base_url = "fixed"
+default_base_url = "https://integrate.api.nvidia.com/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "qwen-token-plan"
+name = "Qwen Token Plan Team"
+pi_provider = "qwen-token-plan"
+key_env = "QWEN_TOKEN_PLAN_TEAM_API_KEY"
+base_url = "fixed"
+default_base_url = "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "qwen-token-plan-cn"
+name = "Qwen Token Plan Team (China)"
+pi_provider = "qwen-token-plan-cn"
+key_env = "QWEN_TOKEN_PLAN_TEAM_CN_API_KEY"
+base_url = "fixed"
+default_base_url = "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "qwen-token-plan-individual"
+name = "Qwen Token Plan Individual"
+pi_provider = "qwen-token-plan-individual"
+key_env = "QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY"
+base_url = "fixed"
+default_base_url = "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "qwen-token-plan-individual-cn"
+name = "Qwen Token Plan Individual (China)"
+pi_provider = "qwen-token-plan-individual-cn"
+key_env = "QWEN_TOKEN_PLAN_INDIVIDUAL_CN_API_KEY"
+base_url = "fixed"
+default_base_url = "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "radius"
+name = "Radius"
+pi_provider = "radius"
+key_env = "RADIUS_API_KEY"
+base_url = "fixed"
+default_base_url = "https://radius.pi.dev/v1"
+api = "pi-messages"
+
+[[provider]]
+id = "together"
+name = "Together AI"
+pi_provider = "together"
+key_env = "TOGETHER_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.together.ai/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "xai"
+name = "xAI"
+pi_provider = "xai"
+key_env = "XAI_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.x.ai/v1"
+api = "openai-responses"
+
+[[provider]]
+id = "xiaomi"
+name = "Xiaomi MiMo"
+pi_provider = "xiaomi"
+key_env = "XIAOMI_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.xiaomimimo.com/v1"
+api = "openai-completions"
+
+[[provider]]
+id = "zai"
+name = "ZAI Coding Plan (Global)"
+pi_provider = "zai"
+key_env = "ZAI_API_KEY"
+base_url = "fixed"
+default_base_url = "https://api.z.ai/api/coding/paas/v4"
+api = "openai-completions"
+
+[[provider]]
+id = "zai-coding-cn"
+name = "ZAI Coding Plan (China)"
+pi_provider = "zai-coding-cn"
+key_env = "ZAI_CODING_CN_API_KEY"
+base_url = "fixed"
+default_base_url = "https://open.bigmodel.cn/api/coding/paas/v4"
+api = "openai-completions"

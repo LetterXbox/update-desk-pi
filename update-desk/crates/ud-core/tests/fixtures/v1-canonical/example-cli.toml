@@ -1,0 +1,63 @@
+coordination_group = "example-cli"
+host = "demo-local"
+id = "example-cli"
+kind = "app"
+name = "Example CLI"
+
+[about]
+docs = ["https://example.invalid/cli/docs/upgrade"]
+homepage = "https://example.invalid/cli"
+install_method = "npm global package"
+install_path = "/usr/local/lib/node_modules/@example/cli"
+notes = "Upgrade guide asks to re-run `example login` after a major release."
+source_repo = "https://github.com/example/cli"
+summary = "Command-line client for the Example service."
+vendor = "Example Org"
+
+[installed]
+package = "@example/cli"
+template = "npm_global_version"
+
+[notes]
+adapter = "github_releases"
+repo = "example/cli"
+
+[provenance.about]
+at = "2026-10-25T10:00:00Z"
+evidence = ["sha256:0000000000000000000000000000000000000000000000000000000000000001"]
+source = "assistant"
+
+[provenance.installed]
+at = "2026-10-25T10:00:00Z"
+evidence = ["sha256:0000000000000000000000000000000000000000000000000000000000000001"]
+source = "assistant"
+
+[provenance.notes]
+at = "2026-10-25T10:05:00Z"
+source = "owner"
+
+[provenance.update_plan]
+at = "2026-10-25T10:05:00Z"
+source = "owner"
+
+[provenance.upstream]
+at = "2026-10-25T10:05:00Z"
+source = "owner"
+
+[update_plan]
+restart = []
+
+[[update_plan.steps]]
+package = "@example/cli"
+template = "npm_global_install"
+
+[upstream]
+adapter = "npm_registry"
+channel = "latest"
+constraint = ">=3, <4"
+package = "@example/cli"
+scheme = "semver"
+
+[upstream.expect]
+data = "npm abbreviated package document; dist-tag `latest`"
+example_version = "3.5.0"

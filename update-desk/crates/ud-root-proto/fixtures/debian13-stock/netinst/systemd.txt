@@ -1,0 +1,205 @@
+## Update Desk Pi: profile debian13-stock 1, family netinst: the unit search path and the user-manager template (Batch 2.4).
+## Synthetic fixture from VM-0 (2026-11-16): the Debian 13.7 netinst ISO (standard and SSH server tasks), with the sudo prerequisite.
+## Packages: systemd 257.13-1~deb13u1.
+## Made by scripts/gen-profile-fixtures.py. Format: `### file <form> <path>` the
+## file's lines byte for byte, without those its consumer reads as blank or comment;
+## `### listing <dir>` names; `### absent <path>`; `### lines <key>` exact lines.
+## @PI@, @CONTROL@, @CONTROL_UID@, @CONTROL_HOME@ and @SESSION@ stand for the host's values.
+### lines unit-path
+/etc/systemd/system.control
+/run/systemd/system.control
+/run/systemd/transient
+/run/systemd/generator.early
+/etc/systemd/system
+/etc/systemd/system.attached
+/run/systemd/system
+/run/systemd/system.attached
+/run/systemd/generator
+/usr/local/lib/systemd/system
+/usr/lib/systemd/system
+/run/systemd/generator.late
+## /usr/lib/systemd/system/user@.service: dpkg owner systemd
+### file unit /usr/lib/systemd/system/user@.service
+[Unit]
+Description=User Manager for UID %i
+Documentation=man:user@.service(5)
+BindsTo=user-runtime-dir@%i.service
+After=systemd-logind.service user-runtime-dir@%i.service dbus.service systemd-oomd.service
+IgnoreOnIsolate=yes
+[Service]
+User=%i
+PAMName=systemd-user
+Type=notify-reload
+ExecStart=/usr/lib/systemd/systemd --user
+Slice=user-%i.slice
+ReloadSignal=RTMIN+25
+KillMode=mixed
+Delegate=pids memory cpu
+DelegateSubgroup=init.scope
+TasksMax=infinity
+TimeoutStopSec=120s
+KeyringMode=inherit
+OOMScoreAdjust=100
+MemoryPressureWatch=skip
+## /usr/lib/systemd/system/user@.service.d/10-login-barrier.conf: dpkg owner systemd
+### file unit /usr/lib/systemd/system/user@.service.d/10-login-barrier.conf
+[Unit]
+After=systemd-user-sessions.service
+### absent /usr/lib/systemd/system/user-0.slice.d
+### absent /etc/systemd/system/user@.service.d
+### absent /etc/systemd/system/user-.slice.d
+### absent /run/systemd/system/user@.service.d
+### absent /usr/local/lib/systemd/system/user@.service.d
+### listing /usr/lib/systemd/system/user-.slice.d
+10-defaults.conf
+### listing /usr/lib/systemd/system/user@.service.d
+10-login-barrier.conf
+### listing /usr/lib/systemd/system/user@0.service.d
+10-login-barrier.conf
+## /usr/lib/systemd/system/user@0.service.d/10-login-barrier.conf: dpkg owner systemd
+### file unit /usr/lib/systemd/system/user@0.service.d/10-login-barrier.conf
+## /usr/lib/systemd/system/user-.slice.d/10-defaults.conf: dpkg owner systemd
+### file unit /usr/lib/systemd/system/user-.slice.d/10-defaults.conf
+[Unit]
+Description=User Slice of UID %j
+Documentation=man:user@.service(5)
+StopWhenUnneeded=yes
+[Slice]
+TasksMax=33%
+### absent /usr/local/lib/systemd/system-generators
+### absent /etc/systemd/system-generators
+### absent /run/systemd/system-generators
+### absent /usr/local/lib/systemd/user-generators
+### absent /etc/systemd/user-generators
+### absent /run/systemd/user-generators
+### absent /usr/lib/systemd/system-environment-generators
+### absent /etc/systemd/system-environment-generators
+### listing /usr/lib/systemd/system-generators
+systemd-debug-generator
+systemd-fstab-generator
+systemd-getty-generator
+systemd-gpt-auto-generator
+systemd-hibernate-resume-generator
+systemd-rc-local-generator
+systemd-run-generator
+systemd-ssh-generator
+systemd-system-update-generator
+systemd-sysv-generator
+systemd-tpm2-generator
+### listing /usr/lib/systemd/user-environment-generators
+30-systemd-environment-d-generator
+### listing /usr/lib/systemd/user-generators
+systemd-xdg-autostart-generator
+## A persistently masked control spelling, as `systemctl show` gave it after the reload
+## (the numeric and the named spelling alike).
+### lines masked-show
+ActiveState=inactive
+CanStart=no
+ControlGroup=
+DropInPaths=
+Following=
+FragmentPath=/etc/systemd/system/@SPELLING@
+Id=@SPELLING@
+Job=
+LoadState=masked
+MainPID=0
+Names=@SPELLING@
+NeedDaemonReload=no
+SourcePath=
+SubState=dead
+Transient=no
+UnitFileState=masked
+## The control account's SSH session scope, as logind wrote it for the desk's own probe
+## transport (no PTY), with the masks installed (the same on both families).
+### lines session-scope-text
+[Scope]
+Slice=user-@CONTROL_UID@.slice
+[Unit]
+Description=Session @SESSION@ of User @CONTROL@
+Requires=user-runtime-dir@@CONTROL_UID@.service
+After=user-runtime-dir@@CONTROL_UID@.service
+Wants=user@@CONTROL_UID@.service
+After=user@@CONTROL_UID@.service
+After=systemd-logind.service
+After=systemd-user-sessions.service
+RequiresMountsFor=@CONTROL_HOME@
+[Scope]
+SendSIGHUP=yes
+OOMPolicy=continue
+TasksMax=infinity
+## Its properties (each list compared as a set of words: its order differs by family).
+### lines session-scope-show
+After=-.mount user@@CONTROL_UID@.service user-runtime-dir@@CONTROL_UID@.service systemd-logind.service user-@CONTROL_UID@.slice systemd-user-sessions.service
+Before=shutdown.target
+BindsTo=
+Conflicts=shutdown.target
+ControlGroup=/user.slice/user-@CONTROL_UID@.slice/session-@SESSION@.scope
+Description=Session @SESSION@ of User @CONTROL@
+DropInPaths=
+Following=
+FragmentPath=/run/systemd/transient/session-@SESSION@.scope
+Id=session-@SESSION@.scope
+JoinsNamespaceOf=
+LoadState=loaded
+Names=session-@SESSION@.scope
+OnFailure=
+OnSuccess=
+PartOf=
+PropagatesStopTo=
+Requires=user-@CONTROL_UID@.slice user-runtime-dir@@CONTROL_UID@.service -.mount
+RequiresMountsFor=@CONTROL_HOME@
+Requisite=
+Slice=user-@CONTROL_UID@.slice
+Transient=yes
+Triggers=
+UnitFileState=transient
+Upholds=
+Wants=user@@CONTROL_UID@.service
+## logind's record of that session (`loginctl show-session`), the judged fields.
+### lines session-logind
+Class=user
+Name=@CONTROL@
+Remote=yes
+Scope=session-@SESSION@.scope
+Service=sshd
+State=active
+Type=tty
+User=@CONTROL_UID@
+## Every `User=` assignment in the stock unit files (a grep of the twelve directories).
+### lines stock-user-assignments
+/usr/lib/systemd/system/capsule@.service User=c-%i
+/usr/lib/systemd/system/dbus.service User=messagebus
+/usr/lib/systemd/system/e2scrub@.service User=root
+/usr/lib/systemd/system/e2scrub_fail@.service User=mail
+/usr/lib/systemd/system/e2scrub_reap.service User=root
+/usr/lib/systemd/system/man-db.service User=man
+/usr/lib/systemd/system/systemd-networkd-persistent-storage.service User=systemd-network
+/usr/lib/systemd/system/systemd-networkd.service User=systemd-network
+/usr/lib/systemd/system/systemd-timesyncd.service User=systemd-timesync
+/usr/lib/systemd/system/user@.service User=%i
+## /usr/lib/systemd/system/capsule@.service: dpkg owner systemd
+### file unit /usr/lib/systemd/system/capsule@.service
+[Unit]
+Description=Capsule Service Manager for %i
+Documentation=man:capsule@.service(5)
+After=dbus.service systemd-oomd.service
+[Service]
+User=c-%i
+DynamicUser=yes
+Type=notify-reload
+ExecStart=/usr/lib/systemd/systemd --user --unit=capsule@%i.target
+Environment=HOME=/var/lib/capsules/%i
+Environment=XDG_RUNTIME_DIR=/run/capsules/%i
+StateDirectory=capsules/%i
+RuntimeDirectory=capsules/%i
+LogExtraFields=CAPSULE=%i
+Slice=capsule.slice
+ReloadSignal=RTMIN+25
+KillMode=mixed
+Delegate=pids memory cpu
+DelegateSubgroup=init.scope
+TasksMax=infinity
+TimeoutStopSec=120s
+KeyringMode=inherit
+OOMScoreAdjust=100
+MemoryPressureWatch=skip

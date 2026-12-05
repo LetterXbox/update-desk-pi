@@ -1,0 +1,1 @@
+{"label": "v3-or-307-port", "api": "openai-responses", "profile": "conntest", "scenario": "prompt", "settleTimeout": 20, "hold": 0, "providers": [{"name": "primary", "behavior": "redirect:307:http://127.0.0.1:18081/redirected"}, {"name": "sinkport", "port": 18081}, {"name": "sinkip", "host": "127.0.0.2", "port": 18080}]}

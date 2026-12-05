@@ -1,0 +1,1 @@
+{"label": "b6-openai54m-tool", "profile": "assistant", "scenario": "prompt", "settleTimeout": 30, "hold": 1, "providers": [{"name": "primary", "behavior": "tool"}], "api": "openai-responses", "provider": "openai", "modelId": "gpt-5.4-mini", "keyEnv": "OPENAI_API_KEY", "keyPrefix": "sk-ud-test-"}

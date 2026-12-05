@@ -1,0 +1,1 @@
+{"label": "v6-or-compact-length", "api": "openai-responses", "profile": "conntest", "scenario": "prompt2", "prompts": 3, "settleTimeout": 60, "hold": 2, "providers": [{"name": "primary", "behavior": "length", "behavior-only": 3, "reply-bytes": 100000}]}

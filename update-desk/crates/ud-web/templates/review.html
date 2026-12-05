@@ -1,0 +1,79 @@
+{% extends "owner_base.html" %}
+{% block title %}Review · Update Desk{% endblock %}
+{% block content %}
+<section class="panel wide" aria-labelledby="review-h">
+  <h2 id="review-h">Review</h2>
+  <p class="cap">Plan {{ plan_id }} · rendered {{ rendered_at }} · catalog revision {{ catalog_rev }}</p>
+  {% if !current %}<p class="status bad" role="alert">This plan was re-rendered since. Review again from the inventory; this one cannot be approved.</p>{% endif %}
+  <p class="note">Approving freezes exactly what is shown here. Health not checked. Backup restore not tested. Verification observes the installed version and executable path only.</p>
+</section>
+<form id="approve-form" data-plan="{{ plan_id }}">
+{% for it in items %}
+<section class="panel wide review-item" aria-labelledby="ri-{{ it.record_id }}">
+  <h3 id="ri-{{ it.record_id }}">{% if it.not_ready.is_empty() && current %}<label><input type="checkbox" name="selected" value="{{ it.record_id }}" checked> {{ it.name }}</label>{% else %}{{ it.name }}{% endif %} <span class="cap">{{ it.record_id }}</span></h3>
+  {% if !it.not_ready.is_empty() %}<p class="status bad">{{ it.not_ready }}</p>{% endif %}
+  <dl class="plan">
+    <dt>Installed</dt><dd class="ver">{{ it.installed }}</dd>
+    <dt>Target</dt><dd class="ver">{{ it.target }}</dd>
+    <dt>Method</dt><dd>{{ it.guarantee }}</dd>
+{% for (label, value) in it.destination %}
+    <dt>{{ label }}</dt><dd class="ver">{{ value }}</dd>
+{% endfor %}
+{% for (template, argv, env, resource) in it.steps %}
+    <dt>Step</dt><dd><code>{{ argv }}</code><div class="cap">{{ template }} · {{ env }}{% if !resource.is_empty() %} · holds {{ resource }}{% endif %}</div></dd>
+{% endfor %}
+{% for (label, value) in it.artifact %}
+    <dt>Artifact {{ label }}</dt><dd class="ver">{{ value }}</dd>
+{% endfor %}
+    <dt>Preflight probe</dt><dd><code>{{ it.installed_probe }}</code></dd>
+    <dt>Verify probe</dt><dd><code>{{ it.verify_probe }}</code></dd>
+{% match it.engine %}{% when Some((what, probe)) %}
+    <dt>Node engine</dt><dd>{{ what }}<div class="cap">Re-checked before the step: <code>{{ probe }}</code></div></dd>
+{% when None %}{% endmatch %}
+    <dt>Restarts</dt><dd>{{ it.restarts }}</dd>
+  </dl>
+  {% match it.unpinned %}{% when Some(u) %}
+  <div class="unpinned">
+    <p class="status bad">Unpinned: installs whatever is current at run time. Candidate check owner-attested: Update Desk cannot verify that this query reflects what the update command installs; strict verification afterwards is the backstop.</p>
+    <dl class="plan">
+      <dt>Candidate check</dt><dd><code>{{ u.candidate }}</code></dd>
+      <dt>Upstream re-checked</dt><dd><code>{{ u.revalidation }}</code></dd>
+      <dt>Collateral listing</dt><dd><code>{{ u.collateral }}</code></dd>
+      <dt>Effect set</dt><dd>{{ u.members }}</dd>
+      <dt>Resources</dt><dd>{{ u.resources }}</dd>
+      <dt>Source</dt><dd><code>{{ u.source }}</code></dd>
+      <dt>Pair attestation</dt><dd class="ver">{{ u.attestation }}</dd>
+    </dl>
+    <p class="note">Changes outside the effect set are detected only in the listed scope; they are not evidence that nothing else on the host changed.</p>
+    {% if it.not_ready.is_empty() && current %}<label><input type="checkbox" name="acknowledged" value="{{ it.record_id }}"> I understand this step installs whatever is current at run time</label>{% endif %}
+  </div>
+  {% when None %}{% endmatch %}
+  {% match it.major_needed %}{% when Some(t) %}
+  <p class="{% if it.major_accepted %}note{% else %}status bad{% endif %}">Major target {{ t }}.{% if it.major_accepted %} Accepted.{% else %} <button type="button" data-post="/api/records/{{ it.record_id }}/accept-major" data-body-target="{{ t }}">Accept major target {{ t }}</button>{% endif %}</p>
+  {% when None %}{% endmatch %}
+  {% if !it.coordination.is_empty() && it.not_ready.is_empty() && current %}
+  <fieldset class="coord"><legend>Coordinated with</legend>
+  {% for m in it.coordination %}
+    <div>{{ m }}: <label><input type="radio" name="coord.{{ m }}" value="add"> add to this batch</label> <label><input type="radio" name="coord.{{ m }}" value="keep"> keep at its current version</label></div>
+  {% endfor %}
+  </fieldset>
+  {% endif %}
+</section>
+{% endfor %}
+<section class="panel wide">
+  <h3>Stops the item before or between steps</h3>
+  <ul>{% for s in stop_conditions %}<li>{{ s }}</li>{% endfor %}</ul>
+  {% if any_ready && current %}
+  <fieldset class="coord"><legend>Who runs it</legend>
+    <div><label><input type="radio" name="executor" value="desk" checked> Run by Update Desk</label><div class="cap">Starts as soon as you approve, and runs every step by itself.</div></div>
+    <div><label><input type="radio" name="executor" value="assistant"> Supervised by the assistant</label><div class="cap">Does not start by itself: on the batch page, Start supervised run gives it to the running assistant session, which asks for one step at a time and reads each step's output. It never chooses, edits or adds a step, and verification stays Update Desk's.{% if any_unpinned %} Unpinned steps cannot be supervised: approve them to run by Update Desk.{% endif %}</div></div>
+  </fieldset>
+  <p class="note">Who runs it is part of what you approve. Anything else needs a new approval.</p>
+  <div class="field"><label for="expiry">Approval expires after</label><select id="expiry" name="expiry_hours">{% for h in [1, 4, 12, 24, 48, 72] %}<option value="{{ h }}"{% if *h == 24 %} selected{% endif %}>{{ h }} h</option>{% endfor %}</select></div>
+  <p class="msg note" role="status" aria-live="polite"></p>
+  <button class="primary" type="submit">Approve selected</button>
+  <p class="cap">With a password turned on, approving asks for it if you have not entered it in the last 10 minutes.</p>
+  {% endif %}
+</section>
+</form>
+{% endblock %}

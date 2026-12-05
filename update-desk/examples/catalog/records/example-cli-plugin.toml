@@ -1,0 +1,30 @@
+# Synthetic example: a component updated together with its parent app, its
+# version read from its own package.json.
+id = "example-cli-plugin"
+name = "Example CLI plugin"
+kind = "component"
+host = "demo-local"
+parent = "example-cli"
+coordination_group = "example-cli"
+card_version = 2
+
+[installed]
+template = "file_version"
+root = "/usr/local/lib/node_modules/@example/cli-plugin"
+path = "package.json"
+parser = { kind = "json_pointer", pointer = "/version" }
+
+[upstream]
+adapter = "npm_registry"
+package = "@example/cli-plugin"
+scheme = "semver"
+channel = "latest"
+
+[update]
+kind = "npm"
+package = "@example/cli-plugin"
+prefix = "/usr/local"
+
+[health]
+
+[backup]

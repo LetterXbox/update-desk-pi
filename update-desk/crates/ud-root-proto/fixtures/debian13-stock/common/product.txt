@@ -1,0 +1,23 @@
+## Update Desk Pi: profile debian13-stock 1, family both: the product's own installed forms (designer's calls).
+## Synthetic fixture from VM-0 (2026-11-16): both baselines.
+## Packages: the product's own files.
+## Made by scripts/gen-profile-fixtures.py. Format: `### file <form> <path>` the
+## file's lines byte for byte, without those its consumer reads as blank or comment;
+## `### listing <dir>` names; `### absent <path>`; `### lines <key>` exact lines.
+## @PI@, @CONTROL@, @CONTROL_UID@, @CONTROL_HOME@ and @SESSION@ stand for the host's values.
+## Pi's SSH drop-in, exactly the form VM-0 passed on both families (Match User PASS).
+## /etc/ssh/sshd_config.d/90-update-desk.conf: owned by no dpkg file list
+### file hash /etc/ssh/sshd_config.d/90-update-desk.conf
+Match User @PI@
+	AuthorizedKeysFile /etc/ssh/update-desk/authorized_keys.@PI@
+	PasswordAuthentication no
+	KbdInteractiveAuthentication no
+## The polkit denial rule (P290 section 1; P299-C1: its basename sorts first). Not captured:
+## Batch 3 installs it on cloud; E3 shows its load and effect.
+## /etc/polkit-1/rules.d/00-update-desk-pi.rules: owned by no dpkg file list
+### file js /etc/polkit-1/rules.d/00-update-desk-pi.rules
+polkit.addRule(function(action, subject) {
+    if (subject.user == "@PI@") {
+        return polkit.Result.NO;
+    }
+});

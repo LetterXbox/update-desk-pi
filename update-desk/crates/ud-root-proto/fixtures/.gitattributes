@@ -1,0 +1,3 @@
+# The fixtures keep captured lines byte for byte, trailing blanks and TABs
+# included (review P307-C7): no whitespace rule applies to them.
+* -whitespace

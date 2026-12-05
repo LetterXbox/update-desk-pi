@@ -1,0 +1,16 @@
+# Synthetic example hosts. Nothing here is a real machine; replace them in
+# the Monitoring tab. SSH identity files are chosen by the owner.
+
+[[host]]
+id = "demo-local"
+name = "Demo local"
+transport = "local"
+
+[[host]]
+id = "demo-remote"
+name = "Demo remote"
+transport = "ssh"
+user = "deploy"
+host = "demo-remote.example"
+port = 22
+identity = "/srv/update-desk/ssh/demo-remote_ed25519"

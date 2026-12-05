@@ -1,0 +1,1 @@
+{"label": "v1-oc", "api": "openai-completions", "profile": "conntest", "scenario": "prompt", "providers": [{"name": "primary", "behavior": "ok"}], "settleTimeout": 30, "hold": 1}

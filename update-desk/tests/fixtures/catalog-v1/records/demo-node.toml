@@ -1,0 +1,16 @@
+# Synthetic example: a runtime probed through the reviewed probe registry.
+id = "demo-node"
+name = "Node.js runtime"
+kind = "app"
+host = "demo-local"
+
+[installed]
+template = "registry_version"
+program = "node"                       # argv and parser come from the registry
+
+[upstream]
+adapter = "http_json"
+url = "https://releases.example/node/latest.json"
+pointer = "/version"
+scheme = "semver"
+channel = "stable"

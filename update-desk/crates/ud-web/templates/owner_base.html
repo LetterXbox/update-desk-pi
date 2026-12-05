@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ud-csrf" content="{{ c.csrf }}">
+<title>{% block title %}Update Desk{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/panel.js" defer></script>
+<script src="/static/discovery.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Update Desk</h1>
+  <span class="meta" id="last-check">{{ c.last_check }}</span>
+  <span class="meta">{{ c.schedule_html|safe }}</span>
+  <span class="spacer"></span>
+  <button id="run-check" type="button"{% if c.check_running %} disabled{% endif %}>{% if c.check_running %}Check running…{% else %}Run check now{% endif %}</button>
+  {% if c.sign_out %}<form method="post" action="/logout" class="inline">
+    <input type="hidden" name="csrf" value="{{ c.csrf }}">
+    <button type="submit">Sign out</button>
+  </form>{% endif %}
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a href="/"{% if c.tab == "inventory" %} aria-current="page"{% endif %}>Inventory</a>
+  <a href="/batches"{% if c.tab == "batches" %} aria-current="page"{% endif %}>Batches</a>
+  <a href="/monitoring"{% if c.tab == "monitoring" %} aria-current="page"{% endif %}>Monitoring</a>
+  <a href="/settings"{% if c.tab == "settings" %} aria-current="page"{% endif %}>Settings</a>
+</nav>
+<main>
+{% if c.view_only %}<p class="status" id="view-only" role="note">This desk has no password, so it is for viewing only: updates, settings, the assistant and record cards need one. Turn one on in <a href="/settings">Settings</a> with the one-time setup code from the desk's startup output, or sign in through a trusted proxy (<code>--auth proxy</code>).</p>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<aside id="assistant" class="assistant" aria-label="Assistant">
+<details open>
+  <summary><h2>Assistant{% if c.panel.configured %} · {{ c.panel.model }}{% endif %}</h2></summary>
+  {% if c.panel.configured %}
+  <p id="a-disclosure" class="disclosure">{{ c.panel.disclosure }}</p>
+  <ol id="a-log" class="a-log" aria-live="polite"></ol>
+  <p id="a-error" role="alert" hidden></p>
+  <form id="a-form">
+    <label for="a-text" class="visually-hidden">Message</label>
+    <textarea id="a-text" rows="3"></textarea>
+    <div class="a-actions">
+      <button id="a-send" type="submit">Send</button>
+      <button id="a-stop" type="button" disabled>Stop</button>
+      <button id="a-confirm" type="button" hidden>Send anyway</button>
+      <button id="a-new" type="button" hidden>Start a new conversation</button>
+      <button id="a-end" type="button">End session</button>
+    </div>
+  </form>
+  {% else %}
+  <p id="a-not-configured">The assistant is not configured. <a href="/settings">Choose a provider and save a key</a> in Settings.</p>
+  {% endif %}
+</details>
+</aside>
+</body>
+</html>

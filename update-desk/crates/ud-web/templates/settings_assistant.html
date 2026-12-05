@@ -1,0 +1,69 @@
+{% extends "owner_base.html" %}
+{% block title %}Settings · Update Desk{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="signin-h">
+  <h2 id="signin-h">Sign-in</h2>
+  {% if v.auth_mode == "proxy" %}<p class="note">Your reverse proxy signs you in.</p>
+  {% else if v.auth_mode == "password" %}<p class="note">A password is required to use this desk.</p>
+  <form id="signin-off">
+    <p class="msg note" role="status" aria-live="polite"></p>
+    <div class="row"><button type="button" id="s-off">Turn off the password</button></div>
+  </form>
+  {% else %}<p class="note">Anyone who can open this page can see it.</p>
+  <p class="note">Turning one on needs the one-time setup code the desk printed in its startup output (the terminal it runs in, or its service log). The code lasts 30 minutes and works once; restart the desk for a new one.</p>
+  <form id="signin-on" autocomplete="off">
+    <div class="field"><label for="s-code">Setup code</label>
+      <input id="s-code" name="setup_code" autocomplete="one-time-code" spellcheck="false" size="34" required></div>
+    <div class="field"><label for="s-password">Password</label>
+      <input id="s-password" name="password" type="password" autocomplete="new-password" minlength="{{ min_password_chars }}" required></div>
+    <div class="field"><label for="s-confirm">Repeat password</label>
+      <span><input id="s-confirm" name="confirm" type="password" autocomplete="new-password" minlength="{{ min_password_chars }}" required><br><span class="note">At least {{ min_password_chars }} characters. Every other browser is signed out; this one stays signed in.</span></span></div>
+    <p class="msg note" role="status" aria-live="polite"></p>
+    <div class="row"><button type="button" class="primary" id="s-on">Require a password</button></div>
+  </form>
+  {% endif %}
+</section>
+<section class="panel" aria-labelledby="assistant-h">
+  <h2 id="assistant-h">Assistant</h2>
+  <p class="note">Update Desk never contacts the provider from this page except through <em>Send test request</em>. Keys are kept in a private file on this machine (not encrypted).</p>
+  <form id="assistant-form" data-rev="{{ v.rev }}" data-saved-key="{% if v.key.bound_origin.is_some() %}1{% endif %}" autocomplete="off">
+    <div class="field"><label for="a-provider">Provider</label>
+      <select id="a-provider" name="provider" required>
+        <option value=""{% if v.provider.is_empty() %} selected{% endif %} disabled>Choose a provider…</option>
+        {% for p in providers %}<option value="{{ p.id }}" data-policy="{{ p.policy }}" data-default="{{ p.default_url }}"{% if !p.enabled %} disabled{% endif %}{% if p.selected %} selected{% endif %}>{{ p.label }}</option>{% endfor %}
+      </select></div>
+    <div class="field" id="a-base-row"><label for="a-base">API base URL</label>
+      <span><input id="a-base" name="base_url" value="{{ v.base_url }}" inputmode="url" spellcheck="false" size="40"><br><span class="note" id="a-base-note"></span>{% if !v.origin.is_empty() %}<br><span class="note">Saved address: {{ v.origin }}</span>{% endif %}</span></div>
+    <div class="field"><label for="a-model">Model</label>
+      <span><input id="a-model" name="model" value="{{ v.model }}" required maxlength="128" spellcheck="false" size="32"><br><span class="note">The provider's model ID, for example <code>gpt-4.1-mini</code>. Not checked against Pi's model list in this build.</span></span></div>
+    <div class="field"><label for="a-key">API key</label>
+      <span><input id="a-key" name="api_key" type="password" autocomplete="new-password" spellcheck="false" size="40"><br><span class="note">Write-only: a saved key is never shown again. Leave empty to keep it.</span></span></div>
+    <div class="field"><span class="label">Key status</span>
+      <span><strong id="a-key-status" data-state="{{ v.key.state }}">{{ v.key.text }}</strong>{% match v.key.bound_origin %}{% when Some with (o) %}<br><span class="note">Bound to {{ bound_name }} at {{ o }}</span>{% when None %}{% endmatch %}</span></div>
+    <div id="a-dest" class="status ask" hidden>
+      <p id="a-dest-q"></p>
+      <div class="row"><button type="button" data-dest="use">Use it</button><button type="button" data-dest="detach">Detach key</button><button type="button" data-dest="cancel">Cancel</button></div>
+    </div>
+    <p class="msg note" role="status" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" class="primary" id="a-save">Save settings</button>
+      <button type="button" id="a-save-key">Save settings and key</button>
+      <button type="button" id="a-replace"{% if v.key.bound_origin.is_none() %} disabled{% endif %}>Replace key…</button>
+      <button type="button" id="a-delete"{% if v.key.bound_origin.is_none() %} disabled{% endif %}>Delete key…</button>
+      {% if v.key.state == "key_not_set_for_destination" %}<button type="button" id="a-attach">Use saved key here…</button>{% endif %}
+      {% if v.key.retry %}<button type="button" id="a-retry">Retry</button>{% endif %}
+      <span class="spacer"></span>
+      <button type="button" id="a-check"{% if v.rev == 0 %} disabled{% endif %}>Check settings</button>
+    </div>
+    <ul id="a-findings" class="prov"></ul>
+    <div class="field" id="a-test-box"><span class="label">Connection test</span>
+      <span>{% if test_disclosure.is_empty() %}<span class="note">Save settings and a key to test the connection.</span>{% else %}<label><input type="checkbox" id="a-ack"> {{ test_disclosure }}</label><br><button type="button" id="a-test" disabled>Send test request</button>{% endif %}
+      <br><span class="note" id="a-test-result" role="status" aria-live="polite">{{ v.last_test }}</span></span></div>
+  </form>
+  <p class="note">Catalog validated for Pi {{ pi_version }}.</p>
+</section>
+{% if !v.state_events.is_empty() %}<section class="panel" aria-labelledby="state-h">
+  <h2 id="state-h">State directory</h2>
+  <ul class="prov">{% for e in v.state_events %}<li>{{ e }}</li>{% endfor %}</ul>
+</section>{% endif %}
+{% endblock %}

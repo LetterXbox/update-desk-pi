@@ -1,0 +1,4 @@
+host = "demo-remote"
+id = "demo-remote-os"
+kind = "os_packages"
+name = "Demo remote OS packages"

@@ -1,0 +1,190 @@
+/* Update Desk owner UI (DESIGN 11): flat surfaces on one background,
+   hairline separators, underline tabs, one radius, one accent. Status is
+   always icon + word + colour, never colour alone. Solid marks the desk's
+   own evidence; dashed marks what is proposed, custom or claimed (the
+   assistant's and Pi's words), and the assistant panel is the one tinted
+   surface. Versions, hashes and timestamps are tabular monospace and never
+   truncated. Two palettes on the same tokens, chosen by
+   prefers-color-scheme; every text token meets WCAG AA on every surface
+   it sits on, and --line-strong bounds every control at 3:1 or more. */
+:root{
+  color-scheme:dark;
+  --bg:#0b1017; --surface:#121a25; --surface-hover:#172231;
+  --line:#a3b8d41f; --line-strong:#a3b8d48c;
+  --ink:#e9eef5; --muted:#8d9db2; --accent:#7cd8e8; --on-accent:#0b1017;
+  --ok:#8fd3a0; --warn:#e9b981; --bad:#f0958d;
+  --claim:#c3b1f5; --claim-bg:#202636;
+  --radius:10px; --row:44px; --dock:62px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:light){:root{
+  color-scheme:light;
+  --bg:#f4f7fa; --surface:#ffffff; --surface-hover:#eaf0f6;
+  --line:#1a2b421f; --line-strong:#1a2b429c;
+  --ink:#0d1520; --muted:#4b596b; --accent:#0a6b7a; --on-accent:#ffffff;
+  --ok:#1d6a35; --warn:#8a4d00; --bad:#b02a1f;
+  --claim:#5a3ea8; --claim-bg:#f1eefb;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/20px var(--sans)}
+a{color:var(--accent)}
+h1{font-size:15px;font-weight:600;letter-spacing:-.02em;margin:0}
+h2{font-size:14px;font-weight:600;margin:0 0 8px}
+h3,h4{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);margin:16px 0 6px}
+p{margin:8px 0}
+
+/* Frame: one centred column, without wrapper markup. */
+header,nav.tabs,main{padding-inline:max(24px,calc((100% - 1280px)/2))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:var(--row);padding-block:12px}
+header .meta{color:var(--muted);font:12px/18px var(--mono);font-variant-numeric:tabular-nums}
+header .meta b{color:var(--ink);font-weight:500}
+.spacer{flex:1}
+nav.tabs{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--line)}
+nav.tabs a{display:inline-flex;align-items:center;height:40px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);font:500 13px var(--sans);text-decoration:none}
+nav.tabs a:hover,nav.tabs a[aria-current=page]{color:var(--ink)}
+nav.tabs a[aria-current=page]{border-bottom-color:var(--accent)}
+main{padding-block:20px;min-width:0}
+main.narrow{max-width:360px;margin:48px auto;padding-inline:16px}
+/* The assistant's title bar keeps a band of its own at the foot of the
+   window, and the page ends above it. Open beside the page from 1100 px;
+   below that it opens over the page, which then ends above its full
+   height. */
+body:has(>#assistant)>main{padding-bottom:calc(var(--dock) + 36px)}
+@media (min-width:1100px){body:has(#assistant>details[open]){padding-right:412px}}
+@media not all and (min-width:1100px){body:has(#assistant>details[open])>main{padding-bottom:calc(70vh + 36px)}}
+
+/* Controls. */
+button{min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--radius);background:transparent;color:var(--ink);font:500 13px var(--sans);cursor:pointer;transition:background-color 120ms,border-color 120ms}
+button:hover{background:var(--surface-hover)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{min-height:32px;max-width:100%;padding:5px 10px;background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit}
+textarea{width:100%;font:12px/18px var(--mono)}
+input[type=checkbox],input[type=radio]{min-height:0;accent-color:var(--accent)}
+form.inline{display:inline;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.field{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px 16px;align-items:center;margin:12px 0}
+.field>label[for],.field>.label{color:var(--muted);font-size:12px;font-weight:500}
+.field>label:only-child{grid-column:1/-1}
+.field select{width:100%;max-width:100%;text-overflow:ellipsis}
+fieldset{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:var(--radius)}
+legend{padding:0 4px;color:var(--muted);font-size:12px;font-weight:500}
+
+/* Panels and tables. */
+.panel,details.other{max-width:760px;margin:0 0 16px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.panel.wide{max-width:none}
+.scroll-x{position:relative;max-width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+thead th{border-top:0}
+th{color:var(--muted);font:500 11px/16px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+td{height:var(--row)}
+td.actions{padding-block:6px;white-space:nowrap}
+td input[type=checkbox]{margin:2px 0 0}
+main>table,.table-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+main>table{border-collapse:separate;border-spacing:0;overflow:hidden}
+.table-card{overflow-x:auto}
+tr.group td,tr.proposed td{background:var(--bg)}
+tr.group td{color:var(--muted);font-size:12px;font-weight:600}
+.indent{color:var(--muted)}
+.ver,code,pre,.chip b,.disc-log td,.a-tool{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.ver{overflow-wrap:break-word}
+code{overflow-wrap:anywhere}
+pre{margin:8px 0;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);white-space:pre-wrap;overflow-wrap:anywhere}
+.cap,.note{color:var(--muted);font:12px/18px var(--sans)}
+p.note{max-width:76ch}
+.msg{color:var(--ink);font-size:13px}
+.msg:empty{position:absolute}
+dl.plan,details.card dl{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);gap:4px 16px;margin:8px 0}
+dl.plan dt,details.card dt{color:var(--muted);font-size:12px}
+dl.plan dd,details.card dd{margin:0;overflow-wrap:anywhere}
+details summary{cursor:pointer;padding:12px 0;font-weight:500}
+details.card summary{padding:4px 0;color:var(--accent);font-size:12px}
+ul.prov,ul.checks,ul.proposed{margin:4px 0 0;padding-left:18px;font-size:12px}
+ul.checks li.sub{margin-left:16px;list-style:circle}
+ul.proposed li{margin:4px 0}
+
+/* Status: icon + word + colour, no fill. */
+.st{display:inline-flex;gap:6px;align-items:center;font:500 12px var(--sans);white-space:nowrap}
+.st.upd{color:var(--ok)}
+.st.major{color:var(--warn)}
+.st.cant{color:var(--bad)}
+.st.none,.st.nochk{color:var(--muted)}
+.item-state{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:12px}
+.chip{color:var(--muted);font-size:12px}
+.chip b{color:var(--ink);font-weight:500}
+
+/* Notices: one box; the border and the text take the state's colour. */
+.coverage,.status,.recovery,.incident{margin:12px 0;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--radius);font-size:13px}
+.status.bad,.incident{border-color:var(--bad);color:var(--bad)}
+.recovery{border-color:var(--warn);color:var(--warn)}
+.coverage.draft{border:1px dashed var(--warn);color:var(--warn)}
+.status.ask{border-color:var(--accent)}
+.verdict{padding-left:10px;border-left:2px solid var(--muted)}
+.verdict.yes{border-left-color:var(--ok)}
+.verdict.no{border-left-color:var(--bad)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Proposed, custom or claimed: dashed. */
+.badge-custom,.badge-proposed-cmd,.badge-proposed,.badge-assistant{display:inline-block;padding:0 6px;border:1px dashed currentColor;border-radius:var(--radius);font:500 11px/16px var(--sans)}
+.badge-custom,.badge-proposed-cmd,.badge-proposed{color:var(--warn)}
+.badge-assistant{color:var(--claim)}
+.drafts .draft{margin:8px 0;padding:12px;border:1px dashed var(--claim);border-radius:var(--radius)}
+.drafts .assistant-note{margin:6px 0;padding-left:10px;border-left:2px dashed var(--claim);overflow-wrap:anywhere}
+code.ctx{overflow-wrap:anywhere}
+
+/* Inline confirmations: attest, then the button, then the result. */
+.row-restore,.approval,.hold-decision{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.update-form{margin-top:8px}
+.update-selection{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-right:auto}
+.basket{position:sticky;bottom:calc(var(--dock) + 24px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end;min-height:var(--row);margin-top:16px;padding:6px 16px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius)}
+
+@media (min-width:1100px){body:has(#assistant>details[open]) .basket{bottom:16px}}
+@media not all and (min-width:1100px){body:has(#assistant>details[open]) .basket{position:static}}
+
+/* Batch page: the desk's verdict is the heaviest rule, Pi's claim the one
+   dashed rule. */
+#batch td[colspan]{padding-top:0;border-top:0}
+.desk-verdict{padding-left:10px;border-left:2px solid var(--ink)}
+.desk-step{padding-left:10px;border-left:2px solid var(--line-strong)}
+.pi-claim{padding-left:10px;border-left:2px dashed var(--claim);font-style:italic}
+
+/* Discovery: paths and addresses are text, never links. */
+.disc-list{list-style:none;margin:8px 0;padding:0}
+.disc-list li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.disc-list .row{margin-top:4px}
+table.disc-log td{overflow-wrap:anywhere}
+#discovery .field>span{min-width:0}
+#discovery input:not([type=checkbox]),#discovery textarea,#discovery select{width:100%;max-width:40em}
+
+/* The assistant panel: the one tinted surface, so its words are never
+   taken for evidence. The log scrolls, so the composer stays in view. */
+.assistant{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:8px 12px;background:var(--claim-bg);border:1px solid var(--line-strong);border-radius:var(--radius)}
+.assistant>details>summary{height:calc(var(--dock) - 18px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.assistant summary h2{display:inline;margin:0;font-size:13px}
+.assistant .disclosure{color:var(--muted);font-size:12px}
+.a-log{display:flex;flex-direction:column;gap:6px;max-height:min(45vh,480px);margin:8px 0;padding:0;overflow:auto;list-style:none}
+.a-log li{padding:8px 10px;background:var(--surface);border-radius:var(--radius);white-space:pre-wrap;overflow-wrap:anywhere}
+.a-log .a-user{align-self:flex-end;border:1px solid var(--line)}
+.a-log .a-tool{color:var(--muted)}
+.a-log .a-notice{color:var(--muted);background:transparent}
+.assistant textarea{width:100%;font:inherit}
+.a-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#a-error{color:var(--bad);font-size:13px}
+#a-findings:not(:empty){margin-top:12px}
+
+@media not all and (max-width:700px){th{white-space:nowrap}}
+@media (max-width:900px){.field{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){
+  header,nav.tabs,main{padding-inline:16px}
+  nav.tabs{gap:0 20px}
+  th,td{padding:8px 6px}
+  dl.plan,details.card dl{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+dialog.reauth{width:min(360px,calc(100vw - 32px));padding:16px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink)}
+dialog.reauth::backdrop{background:rgb(0 0 0 / .5)}
+dialog.reauth form{display:grid;gap:10px}

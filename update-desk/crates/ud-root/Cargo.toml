@@ -1,0 +1,68 @@
+[package]
+name = "ud-root"
+description = "Update Desk root wrapper: one signed request on standard input, run as a transient systemd unit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# No async runtime and no other dependencies: the wrapper is reviewed like
+# code and runs as root. The exceptions are `nix`, already the workspace's,
+# for dpkg's `fcntl` record locks without `unsafe` code (review P164-C2),
+# and `rustix` (PLAN Task 27 Part D2a), already in the lock through
+# `tempfile`, for the path backup's descriptor-relative calls and extended
+# attributes (`nix` has no extended-attribute calls), confined to the
+# `paths` module, (PLAN Task 28 Part B2d) the root read's `rootread` and
+# (review P324-C3) `proc`'s pinned `/proc` reads; and `getrandom`, the workspace's CSPRNG (the desk's
+# request ids), for the claim nonce an `act` answers (PLAN Task 28 review
+# P229), confined to `state::claim_nonce`.
+[dependencies]
+getrandom.workspace = true
+# Only for `O_NOFOLLOW` and `O_NONBLOCK`, whose values differ between
+# architectures, and the `flock` record `nix`'s `fcntl` takes.
+libc = "0.2"
+nix.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ud-root-proto.workspace = true
+
+[features]
+# Test-only: the `test-echo` verb, the pause and abort hooks, and the
+# recording stub binary. Off by default. The release artifact built as
+# documented (`cargo rustc --release -p ud-root --bin ud-root -- -C
+# target-feature=+crt-static`, no `--features`, no test targets) has none
+# of them; a build selecting the feature, or building this crate's tests,
+# does (PLAN Task 27, As built Part B, review P146-C4).
+test-hooks = []
+
+[[bin]]
+name = "ud-root"
+path = "src/main.rs"
+
+[[bin]]
+name = "ud-root-stub"
+path = "src/bin/stub.rs"
+required-features = ["test-hooks"]
+
+# The unit check's test driver (PLAN Task 27 Part C1), test builds only.
+[[bin]]
+name = "ud-root-unit-check"
+path = "src/bin/unit_check.rs"
+required-features = ["test-hooks"]
+
+# Enables `test-hooks` for this package's own tests only: dev-dependency
+# features are unified only when test targets are built.
+[dev-dependencies]
+# The root-ns tests' pidfds (`pidfd_open`, `pidfd_send_signal`; review
+# P300-C3): the same crate, a feature of it for the tests only.
+rustix = { workspace = true, features = ["process"] }
+ud-root = { path = ".", features = ["test-hooks"] }
+ud-root-proto.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

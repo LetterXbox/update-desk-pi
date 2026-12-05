@@ -1,0 +1,5 @@
+# Synthetic example: an alias that is not an application of its own.
+id = "demo-legacy-alias"
+name = "Legacy alias of Example CLI"
+kind = "excluded_entry"
+host = "demo-local"

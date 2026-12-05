@@ -1,0 +1,52 @@
+[package]
+name = "ud-exec"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+# Already a workspace dependency (and this crate's dev-dependency): the
+# update driver's trait (PLAN Task 28 Part B).
+async-trait.workspace = true
+chrono.workspace = true
+getrandom.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+toml.workspace = true
+ud-adapters.workspace = true
+ud-core.workspace = true
+ud-root-proto.workspace = true
+ud-store.workspace = true
+# The account helper's protocol and the desk's store of user-level backups
+# (PLAN Task 28 Part B2); a workspace crate.
+ud-xfer.workspace = true
+
+[dev-dependencies]
+# The store's test-only faults (DESIGN 5.7).
+ud-store = { workspace = true, features = ["test-faults"] }
+# The account helper's test hooks (review P219-C1): a rename whose result
+# cannot be read, run through the desk.
+ud-xfer = { workspace = true, features = ["test-hooks"] }
+# `mount` (already in the lock): the noexec probe's own `mount(2)` calls
+# (review P282 B3).
+nix = { workspace = true, features = ["mount"] }
+# The source audit's parser and visitor (`commands/audit.rs`, owner
+# decision 71); both already in the lock.
+quote.workspace = true
+syn.workspace = true
+rusqlite.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+# The read contract's own code answers the fake read helper in the run's
+# version-read tests (review P273-C1); a workspace crate already in the
+# graph through ud-adapters.
+ud-read.workspace = true
+
+[lints]
+workspace = true

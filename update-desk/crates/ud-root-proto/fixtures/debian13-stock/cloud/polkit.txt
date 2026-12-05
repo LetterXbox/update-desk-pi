@@ -1,0 +1,147 @@
+## Update Desk Pi: profile debian13-stock 1, family cloud: the polkit authority, its rules and activation (Batch 2.5).
+## Synthetic fixture from VM-0 (2026-11-16): the generic cloud image, build 20261015, after its first cloud-init boot.
+## Packages: polkitd 126-2 on cloud only; dbus 1.16.2-2.
+## Made by scripts/gen-profile-fixtures.py. Format: `### file <form> <path>` the
+## file's lines byte for byte, without those its consumer reads as blank or comment;
+## `### listing <dir>` names; `### absent <path>`; `### lines <key>` exact lines.
+## @PI@, @CONTROL@, @CONTROL_UID@, @CONTROL_HOME@ and @SESSION@ stand for the host's values.
+### listing /usr/share/polkit-1/rules.d
+50-default.rules
+systemd-networkd.rules
+## /usr/share/polkit-1/rules.d/50-default.rules: dpkg owner polkitd
+### file js /usr/share/polkit-1/rules.d/50-default.rules
+polkit.addAdminRule(function(action, subject) {
+    return ["unix-group:sudo"];
+});
+## /usr/share/polkit-1/rules.d/systemd-networkd.rules: dpkg owner systemd
+### file js /usr/share/polkit-1/rules.d/systemd-networkd.rules
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.freedesktop.hostname1.set-hostname" ||
+         action.id == "org.freedesktop.hostname1.get-product-uuid" ||
+         action.id == "org.freedesktop.timedate1.set-timezone") &&
+        subject.user == "systemd-network") {
+        return polkit.Result.YES;
+    }
+});
+### lines polkit.service
+BusName=org.freedesktop.PolicyKit1
+DropInPaths=
+FragmentPath=/usr/lib/systemd/system/polkit.service
+Id=polkit.service
+LoadState=loaded
+Type=notify-reload
+UnitFileState=static
+### absent /run/polkit-1/rules.d
+### absent /usr/local/share/polkit-1/rules.d
+### absent /usr/lib/polkit-1/rules.d
+### absent /etc/polkit-1/localauthority
+### absent /etc/polkit-1/localauthority.conf.d
+### absent /var/lib/polkit-1
+### absent /var/lib/polkit-1/localauthority
+### absent /etc/dbus-1/system.d/org.freedesktop.PolicyKit1.conf
+## Installed form: the product rule alone in /etc (derived; the directory was empty).
+### listing /etc/polkit-1/rules.d
+00-update-desk-pi.rules
+## /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service: dpkg owner polkitd
+### file lines /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service
+[D-BUS Service]
+Name=org.freedesktop.PolicyKit1
+Exec=/usr/lib/polkit-1/polkitd --no-debug
+User=root
+SystemdService=polkit.service
+## /usr/share/dbus-1/system.d/org.freedesktop.PolicyKit1.conf: dpkg owner polkitd
+### file xml /usr/share/dbus-1/system.d/org.freedesktop.PolicyKit1.conf
+<?xml version="1.0" encoding="UTF-8"?> <!-- -*- XML -*- -->
+<!DOCTYPE busconfig PUBLIC
+ "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <policy user="polkitd">
+    <allow own="org.freedesktop.PolicyKit1"/>
+  </policy>
+  <policy context="default">
+    <allow send_destination="org.freedesktop.PolicyKit1"/>
+  </policy>
+  <!-- Allow uid 0 to send messages on the org.freedesktop.PolicyKit1.AuthenticationAgent interface -->
+  <policy user="polkitd">
+    <allow send_interface="org.freedesktop.PolicyKit1.AuthenticationAgent"/>
+  </policy>
+</busconfig>
+## /usr/lib/systemd/system/polkit.service: dpkg owner polkitd
+### file unit /usr/lib/systemd/system/polkit.service
+[Unit]
+Description=Authorization Manager
+Documentation=man:polkit(8)
+[Service]
+Type=notify-reload
+BusName=org.freedesktop.PolicyKit1
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID
+DeviceAllow=/dev/null rw
+DevicePolicy=strict
+ExecStart=/usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+User=polkitd
+LimitMEMLOCK=0
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+ProtectClock=yes
+ProtectHostname=yes
+RemoveIPC=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+## The bus owner as `busctl --system status` gave it, active (the stable fields; the
+## UID fields are polkitd's, resolved by name).
+### lines bus-owner
+CGroup=/system.slice/polkit.service
+Comm=polkitd
+CommandLine=/usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+Exe=/usr/lib/polkit-1/polkitd
+PPID=1
+Session=n/a
+Slice=system.slice
+TTY=n/a
+Unit=polkit.service
+UserSlice=n/a
+UserUnit=n/a
+## The load report: the authority process's messages, text only. Captured with the two
+## stock rules ("executing 2 rules"); with the product rule the count 3 is DERIVED, not
+## captured (E3 confirms it).
+### lines load-report
+Started polkitd version 126
+Loading rules from directory /etc/polkit-1/rules.d
+Loading rules from directory /run/polkit-1/rules.d
+Error opening rules directory: Error opening directory “/run/polkit-1/rules.d”: No such file or directory (g-file-error-quark, 4)
+Loading rules from directory /usr/local/share/polkit-1/rules.d
+Error opening rules directory: Error opening directory “/usr/local/share/polkit-1/rules.d”: No such file or directory (g-file-error-quark, 4)
+Loading rules from directory /usr/share/polkit-1/rules.d
+Finished loading, compiling and executing 3 rules
+Acquired the name org.freedesktop.PolicyKit1 on the system bus
+## polkitd's runtime credentials (/proc/<pid>/status of the running authority).
+### lines polkitd-runtime
+Uid: 988 988 988 988
+Gid: 988 988 988 988
+Groups: 988
+## The account lines they come from (passwd and group).
+### lines polkitd-accounts
+polkitd:x:988:988:User for polkitd:/:/usr/sbin/nologin
+polkitd:x:988:
+## systemd's launch properties of polkit.service.
+### lines polkitd-launch
+User=polkitd
+Group=
+DynamicUser=no
+SupplementaryGroups=

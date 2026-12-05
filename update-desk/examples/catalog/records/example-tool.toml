@@ -1,0 +1,27 @@
+# Synthetic example: a Python tool in a virtual environment on an SSH host,
+# its version read from the package's installed metadata file.
+id = "example-tool"
+name = "Example tool"
+kind = "app"
+host = "demo-remote"
+card_version = 2
+
+[installed]
+template = "pip_metadata"
+venv = "/srv/example-tool/venv"
+package = "example-tool"
+
+[upstream]
+adapter = "pypi"
+package = "example-tool"
+scheme = "pep440"
+channel = "stable"
+
+[update]
+kind = "pip"
+package = "example-tool"
+venv = "/srv/example-tool/venv"
+
+[health]
+
+[backup]

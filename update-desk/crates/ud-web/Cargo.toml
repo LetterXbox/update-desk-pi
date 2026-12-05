@@ -1,0 +1,57 @@
+[package]
+name = "ud-web"
+description = "Update Desk owner web interface: authentication, CSRF and pages"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+argon2.workspace = true
+async-trait.workspace = true
+askama.workspace = true
+axum.workspace = true
+axum-server.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+futures-util.workspace = true
+getrandom.workspace = true
+# Only for the `fake_pi` test binary, which shares ud-assistant's source.
+nix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_urlencoded.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-std"] }
+toml.workspace = true
+tracing.workspace = true
+ud-adapters.workspace = true
+ud-assistant.workspace = true
+ud-exec.workspace = true
+ud-root-proto.workspace = true
+ud-core.workspace = true
+ud-sched.workspace = true
+ud-secrets.workspace = true
+ud-store.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+reqwest = { workspace = true, features = ["cookies", "json"] }
+rusqlite.workspace = true
+tempfile.workspace = true
+tower.workspace = true
+tracing-subscriber.workspace = true
+# The read helper's own code answers the fake host's helper requests in the
+# Stage tests; a workspace crate already in the graph through ud-adapters.
+ud-read.workspace = true
+# The account helper's own code answers the fake host's streamed calls in
+# the serve-level user-level item test (PLAN Task 28 Part B2b); a workspace
+# crate already in the graph through ud-exec.
+ud-xfer.workspace = true
+
+[lints]
+workspace = true

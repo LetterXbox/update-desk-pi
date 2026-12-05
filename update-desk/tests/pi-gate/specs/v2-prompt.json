@@ -1,0 +1,1 @@
+{"label": "v2-prompt", "api": "openai-completions", "profile": "assistant", "scenario": "prompt", "providers": [{"name": "primary", "behavior": "ok"}], "settleTimeout": 30, "hold": 120}

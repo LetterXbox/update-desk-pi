@@ -1,0 +1,55 @@
+{% extends "owner_base.html" %}
+{% block title %}Batch {{ batch_id }} · Update Desk{% endblock %}
+{% block content %}
+<section class="panel wide" aria-labelledby="b-h">
+  <h2 id="b-h">Batch {{ batch_id }}</h2>
+  <p>State: <b>{{ state }}</b>{% if stop_requested %} · stop requested{% endif %} · approved {{ approved_at }} · expires {{ expires_at }}</p>
+  {% match supervision %}{% when Some(text) %}<p><b>Supervised by the assistant.</b> {{ text }}</p>{% when None %}<p>Run by Update Desk.</p>{% endmatch %}
+  <div class="row">
+    {% if can_start %}<button type="button" data-post="/api/batches/{{ batch_id }}/start">Start</button>{% endif %}
+    {% if can_supervise %}<button type="button" data-post="/api/batches/{{ batch_id }}/supervise" data-confirm="Give this batch to the assistant session running now? It advances one approved step each time the assistant asks, and stops for you when something is unexpected. Stop, the assistant panel's Stop or ending the session revokes it.">Start supervised run</button>{% endif %}
+    {% if can_stop %}<button type="button" data-post="/api/batches/{{ batch_id }}/stop" data-confirm="Stop this batch? A step already running finishes; no later step starts.">Stop</button>{% endif %}
+  </div>
+  <p class="note">Health not checked. Backup restore not tested. An item is verified_installed only from an independent check of the installed version, never from a step's exit code.</p>
+</section>
+{% if !holds.is_empty() %}
+<section class="panel wide" aria-labelledby="h-h">
+  <h2 id="h-h">Quarantined resources</h2>
+  <p class="status bad">An earlier installer may still be running. A version check does not lift this. Check the host yourself, then lift.</p>
+  <table>
+    <thead><tr><th scope="col">Resource</th><th scope="col">Hold</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+{% for h in holds %}
+      <tr><td><code>{{ h.resource }}</code><div class="cap">item {{ h.item_id }} · since {{ h.since }}</div></td><td class="ver">hold {{ h.hold_id }} · generation {{ h.generation }}</td>
+      <td class="actions"><div class="row"><button type="button" data-post="/api/holds/{{ h.hold_id }}/check" data-body-generation="{{ h.generation }}">Check for a running installer</button>
+      <button type="button" data-post="/api/holds/{{ h.hold_id }}/lift" data-body-generation="{{ h.generation }}" data-ack-field="attested" data-confirm="I have checked that the earlier installer has finished. Lift the quarantine on {{ h.resource }} (hold {{ h.hold_id }}, generation {{ h.generation }})?">Lift quarantine…</button></div></td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+  <p class="cap">The check is advisory: it cannot see every process an installer started.</p>
+</section>
+{% endif %}
+<section class="panel wide" aria-labelledby="i-h">
+  <h2 id="i-h">Items</h2>
+  <table>
+    <thead><tr><th scope="col">Item</th><th scope="col">State</th><th scope="col">Detail</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+{% for it in items %}
+      <tr><td>{{ it.record_id }}<div class="cap">{{ it.item_id }} · target {{ it.target }}</div>{% for s in it.steps %}<div class="cap"><code>{{ s }}</code></div>{% endfor %}</td><td>{{ it.state }}</td><td>{{ it.detail }}</td>
+      <td class="actions"><div class="row">{% if it.needs_decision %}<button type="button" data-post="/api/batches/{{ batch_id }}/items/{{ it.item_id }}/accept" data-confirm="Accept the observation as this item's outcome? This does not lift any quarantine and does not mark the batch completed. To try the update again, review and approve a new batch.">Accept observation</button>{% endif %}</div></td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="panel wide" aria-labelledby="e-h">
+  <h2 id="e-h">History</h2>
+  <table>
+    <thead><tr><th scope="col">When</th><th scope="col">Item</th><th scope="col">Kind</th><th scope="col">What</th></tr></thead>
+    <tbody>
+{% for e in events %}
+      <tr><td class="ver">{{ e.at }}</td><td>{{ e.item_id }}</td><td><span class="cap">{{ e.class }}</span> {{ e.kind }}</td><td>{{ e.detail }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

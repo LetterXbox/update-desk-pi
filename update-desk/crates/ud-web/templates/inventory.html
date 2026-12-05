@@ -1,0 +1,113 @@
+{% extends "owner_base.html" %}
+{% block title %}Inventory · Update Desk{% endblock %}
+{% block content %}
+{% if draft_scope %}
+<div class="coverage draft" role="status">Proposed configuration · not saved. Nothing is checked until the scope is saved in Monitoring.</div>
+{% endif %}
+{% if no_catalog %}
+<section class="panel">
+  <h2>No catalog yet</h2>
+  <p class="note">Add hosts and records in Monitoring, or import a catalog from the terminal.</p>
+</section>
+{% else %}
+<div class="chips" aria-label="Status counts">
+{% for (label, n) in chips %}  <span class="chip">{{ label }} <b>{{ n }}</b></span>
+{% endfor %}</div>
+{% for line in coverage %}<div class="coverage" role="status">{{ line }}</div>
+{% endfor %}
+<div class="table-card">
+<table>
+  <caption class="visually-hidden">Inventory grouped by host</caption>
+  <thead><tr><th scope="col"><span class="visually-hidden">Select</span></th><th scope="col">App</th><th scope="col">Installed</th><th scope="col">Latest eligible</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+{% for g in groups %}
+    <tr class="group"><td colspan="5">{{ g.title }}</td></tr>
+{% for r in g.rows %}
+    <tr>
+      <td>{% if let Some(u) = r.update %}{% if let Some(f) = u.form %}<input type="checkbox" name="item" value="{{ f.item }}" form="update-selection" data-select-update aria-label="Select {{ r.name }}: update to {{ f.target }}">{% else %}<input type="checkbox" aria-label="{{ r.name }} has no Update control" disabled>{% endif %}{% else if r.selectable %}<input type="checkbox" data-record="{{ r.id }}" aria-label="Select {{ r.name }}">{% else %}<input type="checkbox" aria-label="{{ r.name }} not selectable" disabled>{% endif %}</td>
+      <td>{% if r.indent %}<span class="indent" aria-hidden="true">↳ </span>{% endif %}{{ r.name }}{% if r.custom %} <span class="badge-custom">Custom</span>{% endif %}<div class="cap">{{ r.detail }}</div>{% if let Some(u) = r.update %}<div class="cap update-facts">{{ u.who }}<br>Update method: {{ u.method }}.<br>A restore would put back {{ u.restore }}.<br>{{ u.ages }}</div>{% if let Some(w) = u.not_working %}<div class="status bad not-working">{{ w }}</div>{% endif %}{% if let Some(rr) = u.row_restore %}{% if rr.why_not.is_empty() %}<div class="row-restore" data-row-restore="{{ rr.record_id }}" data-row-offer="{{ rr.offer }}"><label><input type="checkbox" data-row-restore-attest> I want the item put back as it was before its last successful update</label> <button type="button" data-row-restore-go>{{ rr.label }}</button><span class="msg note" role="status" aria-live="polite" data-row-restore-msg></span></div>{% else %}<div class="cap">{{ rr.why_not }}</div>{% endif %}{% endif %}{% for ap in u.approvals %}{% if let Some(done) = ap.approved %}<div class="approval" data-approval="{{ ap.record_id }}" data-approval-kind="{{ ap.kind }}"><span class="cap">{{ done }}</span> <button type="button" data-approval-withdraw>Withdraw the approval</button><span class="msg note" role="status" aria-live="polite" data-approval-msg></span></div>{% else %}<div class="approval" data-approval="{{ ap.record_id }}" data-approval-kind="{{ ap.kind }}" data-approval-offer="{{ ap.offer }}">{% for l in ap.lines %}<div class="cap">{{ l }}</div>{% endfor %}<label><input type="checkbox" data-approval-ack> I read what this approval covers</label> <button type="button" data-approval-go>Approve</button><span class="msg note" role="status" aria-live="polite" data-approval-msg></span></div>{% endif %}{% endfor %}{% endif %}</td>
+      <td class="ver">{% if r.installed_struck %}<s>{{ r.installed }}</s>{% else %}{{ r.installed }}{% endif %}{% if !r.installed_cap.is_empty() %}<div class="cap">{{ r.installed_cap }}</div>{% endif %}</td>
+      <td class="ver">{{ r.latest }}{% if !r.latest_cap.is_empty() %}<div class="cap">{{ r.latest_cap }}</div>{% endif %}</td>
+      <td><span class="st {{ r.status_class }}"><span aria-hidden="true">{{ r.status_icon }}</span> {{ r.status_label }}</span>{% if !r.status_cap.is_empty() %}<div class="cap">{{ r.status_cap }}</div>{% endif %}{% if !r.not_ready.is_empty() && (r.status_class == "upd" || r.status_class == "major") %}<div class="cap">{{ r.not_ready }}</div>{% endif %}{% if let Some(u) = r.update %}{% if let Some(f) = u.form %}
+        <form method="post" action="/updates" class="update-form">
+          <input type="hidden" name="csrf" value="{{ c.csrf }}">
+          <input type="hidden" name="click_id" value="{{ f.click_id }}">
+          <input type="hidden" name="record" value="{{ f.record_id }}">
+          <input type="hidden" name="catalog_rev" value="{{ f.catalog_rev }}">
+          <input type="hidden" name="card_sha256" value="{{ f.card_sha256 }}">
+          <input type="hidden" name="enrolment_rev" value="{{ f.enrolment_rev }}">
+          <input type="hidden" name="installed_obs" value="{{ f.installed_obs }}">
+          <input type="hidden" name="upstream_obs" value="{{ f.upstream_obs }}">
+          <button type="submit" class="primary">Update to {{ f.target }}</button>
+        </form>{% endif %}{% if let Some(w) = u.recheck %}<div class="cap">{{ w }}</div><button type="button" data-recheck="{{ r.id }}">Re-check</button><span class="msg note" role="status" aria-live="polite" data-recheck-msg></span>{% endif %}{% if let Some(w) = u.none %}<div class="cap">{{ w }}</div>{% endif %}{% endif %}</td>
+    </tr>
+{% endfor %}
+{% if let Some(sr) = g.system %}
+    <tr class="system-row" data-system-row="{{ sr.host_id }}">
+      <td></td>
+      <td colspan="3">{{ sr.title }}<div class="cap">{{ sr.observed }}</div>{% if !sr.packages.is_empty() %}
+        <ul class="system-packages">{% for p in sr.packages %}<li>{% if let Some(f) = sr.form %}<label><input type="checkbox" name="package" value="{{ p.name }}" form="system-{{ sr.host_id }}" checked> {{ p.name }}</label>{% else %}{{ p.name }}{% endif %} <span class="ver">{{ p.installed }} → {{ p.candidate }}</span>{% if !p.units.is_empty() %} <span class="cap">may restart {{ p.units }}</span>{% endif %}{% if !p.origin_note.is_empty() %} <span class="cap">{{ p.origin_note }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}{% if let Some(l) = sr.last %}<div class="cap">{{ l }}{% if let Some(b) = sr.last_batch %} (<a href="/batches/{{ b }}">batch</a>){% endif %}</div>{% endif %}</td>
+      <td>{% if let Some(f) = sr.form %}
+        <form id="system-{{ sr.host_id }}" method="post" action="/updates/system" class="update-form system-form">
+          <input type="hidden" name="csrf" value="{{ c.csrf }}">
+          <input type="hidden" name="click_id" value="{{ f.click_id }}">
+          <input type="hidden" name="host" value="{{ f.host_id }}">
+          <input type="hidden" name="enrolment_rev" value="{{ f.enrolment_rev }}">
+          <input type="hidden" name="vector_seq" value="{{ f.vector_seq }}">
+          <input type="hidden" name="catalog_rev" value="{{ f.catalog_rev }}">
+          <input type="hidden" name="tracked" value="{{ f.tracked_sha256 }}">
+          <div class="cap">{{ f.restart_text }} Untick a package to leave it out; a package that needs a left-out one is refused, with nothing changed.</div>
+          <button type="submit" class="primary">Update the ticked system packages</button>
+        </form>{% endif %}{% if let Some(f) = sr.holdback %}
+        <form method="post" action="/updates/system" class="update-form system-holdback">
+          <input type="hidden" name="csrf" value="{{ c.csrf }}">
+          <input type="hidden" name="click_id" value="{{ f.click_id }}">
+          <input type="hidden" name="host" value="{{ f.host_id }}">
+          <input type="hidden" name="enrolment_rev" value="{{ f.enrolment_rev }}">
+          <input type="hidden" name="vector_seq" value="{{ f.vector_seq }}">
+          <input type="hidden" name="catalog_rev" value="{{ f.catalog_rev }}">
+          <input type="hidden" name="tracked" value="{{ f.tracked_sha256 }}">
+          {% for p in f.selected %}<input type="hidden" name="package" value="{{ p }}">{% endfor %}
+          <div class="cap">{{ f.restart_text }}</div>
+          <button type="submit">Upgrade without the held-back packages</button>
+        </form>{% endif %}{% if let Some(w) = sr.why_not %}<div class="cap">{{ w }}</div>{% endif %}</td>
+    </tr>
+{% endif %}
+{% endfor %}
+  </tbody>
+</table>
+</div>
+{% if !other.is_empty() %}
+<details class="other">
+  <summary>Self-managed and known devices ({{ other.len() }})</summary>
+  <ul>{% for r in other %}<li>{{ r.name }} <span class="cap">{{ r.status_label }}</span></li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% if !drafts.is_empty() %}
+<section class="panel drafts" aria-labelledby="drafts-title">
+  <h2 id="drafts-title" tabindex="-1">Assistant drafts</h2>
+  <p id="drafts-status" class="note" role="status" aria-live="polite"></p>
+  <p class="note">Proposed by the assistant. Nothing here is reviewed or approved.</p>
+  {% for d in drafts %}
+  <article class="draft proposed" data-draft="{{ d.id }}">
+    <h3>Draft {{ d.id }} <span class="cap">{{ d.created }}{% if d.stale %} · the catalog has changed since{% endif %}</span></h3>
+    <ul>{% for i in d.items %}<li>{{ i }}</li>{% endfor %}</ul>
+    {% if let Some(n) = d.note %}<blockquote class="assistant-note"><span class="cap">Assistant's note, not verified:</span> {{ n }}</blockquote>{% endif %}
+    <button type="button" class="primary draft-open">Open in Review</button>
+    <button type="button" class="draft-dismiss">Dismiss</button>
+    <span class="msg note" role="status" aria-live="polite"></span>
+  </article>
+  {% endfor %}
+  {% if drafts_more > 0 %}<p class="note">{{ drafts_more }} older drafts are not shown.</p>{% endif %}
+</section>
+{% endif %}
+<div class="basket" data-rev="{{ catalog_rev }}">{% if let Some(s) = selection %}<form id="update-selection" method="post" action="/updates" class="update-selection" data-max="{{ s.max }}">
+  <input type="hidden" name="csrf" value="{{ c.csrf }}">
+  <input type="hidden" name="selection" value="1">
+  <input type="hidden" name="click_id" value="{{ s.click_id }}">
+  <input type="hidden" name="catalog_rev" value="{{ s.catalog_rev }}">
+  <span id="selection-count" aria-live="polite">Tick rows that offer Update to update them in one click (at most {{ s.max }}).</span>
+  <button type="submit" class="primary">Update selected</button>
+</form>{% endif %}<span id="basket-count" aria-live="polite">0 selected</span><button id="basket-review" class="primary" type="button" disabled>Review</button><span class="msg note" role="status" aria-live="polite"></span></div>
+{% endif %}
+{% endblock %}

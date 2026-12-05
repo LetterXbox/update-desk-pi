@@ -1,0 +1,1 @@
+{"label": "v6p-am-err500", "api": "anthropic-messages", "profile": "conntest", "scenario": "prompt", "settleTimeout": 60, "hold": 2, "settingsOverride": {"retry": {"enabled": false, "provider": {"maxRetries": 2}}}, "providers": [{"name": "primary", "behavior": "err500"}]}

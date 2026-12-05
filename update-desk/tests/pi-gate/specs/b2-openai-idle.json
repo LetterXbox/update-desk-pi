@@ -1,0 +1,1 @@
+{"label": "b2-openai-idle", "profile": "assistant", "scenario": "idle", "providers": [{"name": "primary", "behavior": "ok"}], "hold": 120, "api": "openai-responses", "provider": "openai", "modelId": "gpt-4.1-mini", "keyEnv": "OPENAI_API_KEY", "keyPrefix": "sk-ud-test-"}

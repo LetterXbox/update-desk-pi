@@ -1,0 +1,1 @@
+{"label": "v3-oc-302-ip", "api": "openai-completions", "profile": "conntest", "scenario": "prompt", "settleTimeout": 20, "hold": 0, "providers": [{"name": "primary", "behavior": "redirect:302:http://127.0.0.2:18080/redirected"}, {"name": "sinkport", "port": 18081}, {"name": "sinkip", "host": "127.0.0.2", "port": 18080}]}

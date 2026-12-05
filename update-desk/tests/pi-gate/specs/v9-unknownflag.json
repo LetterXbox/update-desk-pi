@@ -1,0 +1,1 @@
+{"label": "v9-unknownflag", "api": "openai-completions", "profile": "assistant", "scenario": "startup", "hold": 2, "providers": [{"name": "primary", "behavior": "ok"}], "extraFlags": ["--no-such-flag"]}

@@ -1,0 +1,1 @@
+{"label": "b1-anthropic", "profile": "conntest", "scenario": "prompt", "providers": [{"name": "primary", "behavior": "ok"}], "settleTimeout": 30, "hold": 1, "api": "anthropic-messages", "provider": "anthropic", "modelId": "claude-haiku-4-5", "keyEnv": "ANTHROPIC_API_KEY", "keyPrefix": "sk-ant-api-ud-test-"}

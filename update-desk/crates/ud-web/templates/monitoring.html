@@ -1,0 +1,300 @@
+{% extends "owner_base.html" %}
+{% block title %}Monitoring · Update Desk{% endblock %}
+{% block content %}
+{% if draft %}
+<div class="coverage draft" role="status">Proposed configuration · not saved. Nothing is checked until you save the scope.</div>
+{% endif %}
+
+<section class="panel wide" aria-labelledby="scope-h">
+  <h2 id="scope-h">Scope</h2>
+  <form data-api="/api/scope" data-shape="scope" data-rev="{{ scope_rev }}">
+    <table>
+      <thead><tr><th scope="col">Monitor</th><th scope="col">Record</th></tr></thead>
+      <tbody>
+{% for s in scope %}
+        <tr><td><input type="checkbox" name="records.{{ s.id }}" aria-label="Monitor {{ s.name }}"{% if s.on %} checked{% endif %}>{% if draft %} <span class="badge-proposed">proposed</span>{% endif %}</td><td>{{ s.name }}{% if s.custom %} <span class="badge-custom">Custom</span>{% endif %} <span class="cap">{{ s.id }}</span></td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <p class="msg note" role="status" aria-live="polite"></p>
+    <button class="primary" type="submit">Save scope</button>
+  </form>
+</section>
+
+<section class="panel wide" aria-labelledby="sched-h">
+  <h2 id="sched-h">Schedule</h2>
+  <p>{{ schedule_text }}</p>
+  <p class="note">Scheduled runs only check; they never start updates.</p>
+  <form data-api="/api/schedule" data-rev="{{ schedule_rev }}">
+    <div class="field"><label for="s-time">Daily at</label><input id="s-time" name="time_of_day" type="time" required></div>
+    <div class="field"><label for="s-tz">Timezone</label><select id="s-tz" name="tz" required><option value="" selected disabled>Choose an IANA timezone…</option>{% for t in timezones %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label><input type="checkbox" name="enabled" checked> Enabled</label></div>
+    <p class="msg note" role="status" aria-live="polite"></p>
+    <div class="row"><button class="primary" type="submit">Save schedule</button><button type="submit" form="s-unset">Unset schedule</button></div>
+  </form>
+  <form id="s-unset" data-api="/api/schedule" data-rev="{{ schedule_rev }}">
+    <input type="hidden" name="unset" value="true" data-bool>
+    <p class="msg note" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<section class="panel wide" aria-labelledby="sugg-h">
+  <h2 id="sugg-h">Suggestions</h2>
+  <p class="note">Discovery lists what a host has installed and proposes records using built-in templates only. Nothing is added until you accept a suggestion; accepted records are monitored once you save the scope.</p>
+  {% if suggestions.is_empty() %}<p class="note">No unsaved suggestions.</p>{% else %}
+  <details id="sugg-list">
+    <summary>Suggested records ({{ suggestions.len() }})</summary>
+  <table>
+    <thead><tr><th scope="col">Suggested record</th><th scope="col">Installed probe</th><th scope="col">Upstream</th><th scope="col">Seen</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+{% for s in suggestions %}
+      <tr>
+        <td>{{ s.name }}{% if s.source == "assistant" %} <span class="badge-assistant">Assistant-written</span>{% endif %}<div class="cap">{{ s.record_id }} · {{ s.host }} · from {{ s.source }}</div>{% if !s.summary.is_empty() %}<div class="cap">{{ s.summary }}</div>{% endif %}</td>
+        <td class="ver">{{ s.probe }}</td>
+        <td class="ver">{{ s.upstream }}</td>
+        <td class="ver">{{ s.version }}</td>
+        <td class="actions"><div class="row">
+          <button type="button" data-post="/api/suggestions/{{ s.id }}/accept" data-rev="{{ catalog_rev }}">Accept</button>
+          <button type="button" data-post="/api/suggestions/{{ s.id }}/dismiss">Dismiss</button>
+        </div></td>
+      </tr>
+{% if !s.proposed.is_empty() %}
+      <tr class="proposed">
+        <td colspan="5">
+          <ul class="proposed">
+{% for p in s.proposed %}
+            <li><span class="badge-proposed-cmd">Proposed by assistant</span> <b>{{ p.purpose }}</b> <span class="cap">id {{ p.id }}</span> <code>{{ p.argv }}</code>{% if !p.detail.is_empty() %} <span class="cap">{{ p.detail }}</span>{% endif %}
+              {% match p.trusted %}{% when Some(true) %}<span class="st upd">✓ trusted</span>{% when Some(false) %}<span class="st cant">changed since trusted</span> <button type="button" data-post="/api/suggestions/{{ s.id }}/commands/{{ p.id }}/trust" data-ack data-confirm="{{ s.warning }} Trust this proposed command again? {{ p.argv }}">Trust again…</button>{% when None %}<button type="button" data-post="/api/suggestions/{{ s.id }}/commands/{{ p.id }}/trust" data-ack data-confirm="{{ s.warning }} Trust this proposed command? {{ p.argv }}">Trust…</button>{% endmatch %}
+            </li>
+{% endfor %}
+          </ul>
+          <p class="cap">Runs in: <code class="ctx">{{ s.context }}</code></p>
+          <p class="cap">Accept is refused until every proposed command is trusted. With a password turned on, trusting asks for it if you have not entered it in the last 10 minutes.</p>
+        </td>
+      </tr>
+{% endif %}
+{% endfor %}
+    </tbody>
+  </table>
+  </details>
+  {% endif %}
+{% if !not_tracked.is_empty() %}
+  <h3>Not tracked</h3>
+  <p class="note">The checker refused these cards three times in a discovery session. Each keeps its last draft for you to edit and add by hand; the checker runs again then.</p>
+  <ul>
+{% for n in not_tracked %}
+    <li>Not tracked: {{ n.reason }} <span class="cap">{{ n.record_id }} · {{ n.host }}</span>
+      <details><summary>Last draft</summary><pre>{{ n.draft }}</pre></details></li>
+{% endfor %}
+  </ul>
+{% endif %}
+</section>
+
+<section class="panel wide" aria-labelledby="hosts-h">
+  <h2 id="hosts-h">Hosts</h2>
+  <div class="scroll-x">
+  <table>
+    <thead><tr><th scope="col">Host</th><th scope="col">Transport</th><th scope="col">Runs as</th><th scope="col">Host key</th><th scope="col">Read helper</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+{% for h in hosts %}
+      <tr>
+        <td>{{ h.id }}<div class="cap">{{ h.name }}</div>{% if pi_updates %}{% if !h.logins.is_empty() %}<div class="cap">{{ h.logins }}</div>{% endif %}<div class="cap">{{ h.capability }}</div>{% if let Some(sep) = h.separation.as_ref() %}{{ sep|safe }}{% endif %}{% endif %}{% if let Some(reset) = h.reset.as_ref() %}<div class="cap">{{ reset }} <button type="button" data-post="/api/hosts/{{ h.id }}/reset-notice/dismiss" data-body-notice="{{ h.reset_notice }}" aria-label="Dismiss the reset notice for {{ h.id }}">Dismiss</button></div>{% endif %}</td>
+        <td class="ver">{{ h.transport }}</td>
+        <td class="ver">{{ h.runs_as }}</td>
+        <td class="ver">{{ h.host_key }}</td>
+        <td class="ver">{{ h.read_helper }}</td>
+        <td class="actions"><div class="row">
+          {% if h.ssh && ssh_available %}<button type="button" data-enroll="{{ h.id }}"{% if pi_updates %} data-enroll-expected{% endif %}>Enroll host key…</button>{% endif %}
+          <button type="button" data-post="/api/hosts/{{ h.id }}/identity">Check identity</button>
+          {% if pi_updates %}<button type="button" data-post="/api/hosts/{{ h.id }}/capability">Re-check host</button> <a href="/hosts/{{ h.id }}/install">Root wrapper install…</a>{% endif %}
+          {% if h.stage_helper %}<button type="button" data-post="/api/hosts/{{ h.id }}/read-helper" data-confirm="Stage the read helper on {{ h.id }}? It is written to ~/.cache/update-desk/helper/ in the account the desk uses there.">Stage read helper</button>{% endif %}
+          <span class="discover row"><select aria-label="Discovery listing for {{ h.id }}" data-discover-select="{{ h.id }}"><option value="npm_global_list">npm global</option><option value="pip_list">pip</option><option value="dpkg_list">dpkg</option><option value="brew_list">Homebrew</option></select><select aria-label="Homebrew prefix for {{ h.id }}" data-discover-prefix="{{ h.id }}"><option>/opt/homebrew</option><option>/usr/local</option><option>/home/linuxbrew/.linuxbrew</option></select><button type="button" data-discover="{{ h.id }}">Discover</button></span>
+          <button type="button" data-post="/api/hosts/{{ h.id }}/delete" data-rev="{{ catalog_rev }}" data-confirm="Remove host {{ h.id }}?">Remove</button>
+        </div></td>
+      </tr>
+{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">SSH uses Update Desk's own known_hosts and ignores your ssh_config. Compare the fingerprint shown when enrolling with one obtained out of band.{% if pi_updates && ssh_available %} When enrolling, you may enter the expected host key fingerprint (SHA256:…, as <code>ssh-keygen -l</code> shows it): only the key that matches it is kept, and enrolment stops if the host presents another.{% endif %} The remote account is not a sandbox: anything it can do, a custom command can do.{% if !ssh_available %} <b>SSH is not available on this installation.</b>{% endif %}</p>
+  <details>
+    <summary>Add or edit a host</summary>
+    <form data-api="/api/hosts" data-shape="host" data-rev="{{ catalog_rev }}">
+      <div class="field"><label for="h-id">ID</label><input id="h-id" name="id" required pattern="[a-z0-9][a-z0-9\-]*" placeholder="demo-host"></div>
+      <div class="field"><label for="h-name">Name</label><input id="h-name" name="name" required></div>
+      <div class="field"><label for="h-transport">Transport</label><select id="h-transport" name="transport"><option value="ssh">ssh</option><option value="local">local</option></select></div>
+      <div class="field"><label for="h-user">SSH user</label><input id="h-user" name="user" autocomplete="off"></div>
+      <div class="field"><label for="h-host">SSH host</label><input id="h-host" name="host" autocomplete="off" placeholder="host.example or 192.0.2.10"></div>
+      <div class="field"><label for="h-port">Port</label><input id="h-port" name="port" type="number" min="1" max="65535" placeholder="22"></div>
+      <div class="field"><label for="h-identity">Identity file</label><input id="h-identity" name="identity" autocomplete="off" placeholder="absolute path, optional"></div>
+{% if pi_updates %}
+      <div class="field"><label for="h-accounts">Per-user logins</label><span><textarea id="h-accounts" name="accounts" data-lines rows="2" spellcheck="false" placeholder="demo /path/to/demo_ed25519"></textarea><br><span class="note">For user-level installs: one account a line, its user name and its own identity file (key only; the account gets no sudo). The public key must be beside it (<code>.pub</code>). Empty keeps the saved logins; <code>none</code> removes them.</span></span></div>
+{% endif %}
+      <p class="msg note" role="status" aria-live="polite"></p>
+      <button class="primary" type="submit">Save host</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel wide" id="discovery" aria-labelledby="disc-h">
+  <h2 id="disc-h">Discovery</h2>
+  <p class="note">The assistant explores only under the roots you allow, with read-only commands. Reading files beyond known metadata requires your approval for each path.</p>
+  <div class="field"><label for="disc-host">Host</label><select id="disc-host">{% for h in hosts %}<option value="{{ h.id }}">{{ h.id }}</option>{% endfor %}</select></div>
+  <form id="disc-settings" autocomplete="off">
+    <div class="field"><label><input type="checkbox" id="disc-enabled"> The assistant may explore this host</label></div>
+    <div class="field"><label for="disc-roots">Roots</label><span><textarea id="disc-roots" rows="3" spellcheck="false"></textarea></span></div>
+    <div class="field"><label for="disc-deny">Also never read</label><span><textarea id="disc-deny" rows="2" spellcheck="false"></textarea></span></div>
+    <p class="msg note" id="disc-settings-msg" role="status" aria-live="polite"></p>
+    <div class="row"><button class="primary" type="submit" disabled>Save discovery settings</button><button type="button" id="disc-reload">Reload settings</button></div>
+  </form>
+  <form id="disc-start" autocomplete="off">
+    <div class="field"><label for="disc-request">Directed request</label><input id="disc-request" maxlength="2000" size="60" placeholder="optional, e.g. find how this harness updates its plugins"></div>
+    <p class="msg note" id="disc-start-msg" role="status" aria-live="polite"></p>
+    <button type="submit" disabled>Discover this host</button>
+  </form>
+  <h3 id="disc-sessions-h">Sessions</h3>
+  <div class="scroll-x">
+  <table aria-labelledby="disc-sessions-h">
+    <thead><tr><th scope="col">Session</th><th scope="col">Started</th><th scope="col">Request</th><th scope="col">Left</th><th scope="col">State</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody id="disc-sessions"></tbody>
+  </table>
+  </div>
+  <div id="disc-session" hidden>
+    <h3 id="disc-session-h" tabindex="-1"></h3>
+    <p class="note" id="disc-session-meta"></p>
+    <p class="status bad" id="disc-stale" role="alert" hidden></p>
+    <h4>Waiting for your answer</h4>
+    <ul id="disc-consents" class="disc-list"></ul>
+    <h4>Documentation it may fetch</h4>
+    <ul id="disc-resources" class="disc-list"></ul>
+    <form id="disc-add" autocomplete="off">
+      <div class="field"><label for="disc-url">Add an address</label><span><input id="disc-url" inputmode="url" spellcheck="false" size="50" placeholder="https://docs.example.org/guide"></span></div>
+      <p class="msg note" id="disc-add-msg" role="status" aria-live="polite"></p>
+      <button type="submit">Add</button>
+    </form>
+    <h4>Log</h4>
+    <div class="scroll-x">
+    <table class="disc-log">
+      <thead><tr><th scope="col">Time</th><th scope="col">Operation</th><th scope="col">Target</th><th scope="col">Bytes</th><th scope="col">Outcome</th></tr></thead>
+      <tbody id="disc-log"></tbody>
+    </table>
+    </div>
+    <div class="row"><button type="button" id="disc-refresh">Refresh</button><button type="button" id="disc-end">End discovery</button></div>
+  </div>
+</section>
+
+<section class="panel wide" aria-labelledby="records-h">
+  <h2 id="records-h">Records</h2>
+  <div class="scroll-x">
+  <table>
+    <thead><tr><th scope="col">Record</th><th scope="col">Installed probe</th><th scope="col">Update method</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+{% for r in records %}
+      <tr>
+        <td>{{ r.name }}{% if r.custom %} <span class="badge-custom">Custom</span>{% endif %}{% if r.card.assistant_written %} <span class="badge-assistant">Assistant-written</span>{% endif %}<div class="cap">{{ r.id }}</div>
+          <details class="card">
+            <summary>Record card</summary>
+            <dl>
+{% for (label, value, link) in r.card.about %}
+              <dt>{{ label }}</dt><dd>{% if *link %}<a href="{{ value }}" rel="noopener noreferrer" target="_blank">{{ value }}</a>{% else %}{{ value }}{% endif %}</dd>
+{% endfor %}
+{% for d in r.card.docs %}
+              <dt>Docs</dt><dd><a href="{{ d }}" rel="noopener noreferrer" target="_blank">{{ d }}</a></dd>
+{% endfor %}
+{% if r.card.about.is_empty() && r.card.docs.is_empty() %}
+              <dt>About</dt><dd class="cap">No description yet.</dd>
+{% endif %}
+              <dt>Upstream data expected</dt><dd>{% if let Some(e) = r.card.expect %}{{ e }}{% else %}<span class="cap">not documented</span>{% endif %}</dd>
+              <dt>Latest installed</dt><dd class="ver">{{ r.card.observed_installed }}</dd>
+              <dt>Latest upstream</dt><dd class="ver">{{ r.card.observed_upstream }}</dd>
+            </dl>
+            <p class="cap">Descriptive sections never change a check result. Observed versions are evidence, shown here, not stored in the card.</p>
+{% for st in r.steps %}
+            <p class="cap"><b>Custom step {{ st.id }}</b> <span class="badge-custom">Custom</span>: {{ st.status }}.{% if st.can_attest %} <button type="button" data-post="/api/records/{{ r.id }}/steps/{{ st.id }}/attest" data-rev="{{ catalog_rev }}" data-ack data-confirm="Attest that the candidate check and the collateral listing of step {{ st.id }} model what its update command installs and changes. Update Desk cannot verify this; strict verification after the update is the backstop.">Attest pair…</button>{% endif %}</p>
+            <ul class="proposed">
+{% for (role, argv, detail) in st.members %}
+              <li><b>{{ role }}</b> <code>{{ argv }}</code>{% if !detail.is_empty() %} <span class="cap">{{ detail }}</span>{% endif %}</li>
+{% endfor %}
+            </ul>
+            <p class="cap">Runs in: <code class="ctx">{{ st.context }}</code></p>
+{% endfor %}
+{% if !r.card.provenance.is_empty() %}
+            <ul class="prov">
+{% for (sec, text, assistant) in r.card.provenance %}
+              <li><b>{{ sec }}</b>: {% if *assistant %}<span class="badge-assistant">{{ text }}</span>{% else %}{{ text }}{% endif %}</li>
+{% endfor %}
+            </ul>
+{% endif %}
+          </details>
+        </td>
+        <td class="ver">{{ r.probe }}{% if !r.probe_cap.is_empty() %}<div class="cap">{{ r.probe_cap }}</div>{% endif %}</td>
+        <td class="ver">{{ r.update }}{% if let Some(ch) = r.checker %}<div class="cap">{{ ch.text }}</div>{% if let Some(v) = ch.verdict %}<div class="verdict {% if v.yes %}yes{% else %}no{% endif %}"><p class="cap">{{ v.explanation }}</p>{% if !v.checks.is_empty() %}<details><summary>Checks behind this answer</summary><ul class="checks">{% for (step, name, outcome, reason, sub) in v.checks %}<li{% if *sub %} class="sub"{% endif %}>{% if !*sub %}Step {{ step }}: {% endif %}{{ name }}: {{ outcome }}{% if !reason.is_empty() %} ({{ reason }}){% endif %}</li>{% endfor %}</ul></details>{% endif %}</div>{% endif %}{% endif %}</td>
+        <td class="actions"><div class="row"><button type="button" data-edit-record="{{ r.card.edit_json }}">Edit</button><button type="button" data-retire="/api/records/{{ r.id }}/retire" data-rev="{{ catalog_rev }}" data-id="{{ r.id }}">Retire</button><button type="button" data-post="/api/records/{{ r.id }}/delete" data-rev="{{ catalog_rev }}" data-confirm="Remove record {{ r.id }}? Its evidence is kept.">Remove</button></div></td>
+      </tr>
+{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <details id="record-editor">
+    <summary>Add or edit a record (built-in templates)</summary>
+    <form data-api="/api/records" data-shape="record" data-rev="{{ catalog_rev }}">
+      <p class="note">Every section you change becomes yours (provenance <i>owner</i>); a section left as it was keeps its provenance.</p>
+      <div class="field"><label for="r-id">ID</label><input id="r-id" name="id" required pattern="[a-z0-9][a-z0-9\-]*"></div>
+      <div class="field"><label for="r-name">Name</label><input id="r-name" name="name" required></div>
+      <div class="field"><label for="r-kind">Kind</label><select id="r-kind" name="kind"><option>app</option><option>component</option><option>os_packages</option><option>self_managed</option><option>excluded_entry</option><option>device</option></select></div>
+      <div class="field"><label for="r-host">Host</label><select id="r-host" name="host">{% for h in host_ids %}<option>{{ h }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="r-parent">Parent (components)</label><input id="r-parent" name="parent"></div>
+      <p class="note" id="r-keep-installed" hidden>This record's installed probe is a trusted custom command. Saving here leaves it unchanged; change it with the trust confirmation below.</p>
+      <div class="field"><label for="r-tmpl">Installed probe</label><select id="r-tmpl" name="installed.template"><option value="">none</option>{% for t in probe_templates %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="r-program">Registry program</label><select id="r-program" name="installed.program"><option value="">—</option>{% for p in registry_programs %}<option>{{ p }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="r-path">Program path (optional)</label><input id="r-path" name="installed.path" placeholder="absolute path whose name matches the program"></div>
+      <div class="field"><label for="r-package">Package / image</label><input id="r-package" name="installed.package"></div>
+      <div class="field"><label for="r-image">Image</label><input id="r-image" name="installed.image"></div>
+      <div class="field"><label for="r-formula">Homebrew formula</label><input id="r-formula" name="installed.formula"></div>
+      <div class="field"><label for="r-cask">Homebrew cask</label><input id="r-cask" name="installed.cask"></div>
+      <div class="field"><label for="r-prefix">Homebrew prefix</label><input id="r-prefix" name="installed.prefix" placeholder="/opt/homebrew"><span class="note">Read from Homebrew's install records; brew never runs. Remote hosts need the read helper staged.</span></div>
+      <div class="field"><label for="r-sroot">State directory (runtime state)</label><input id="r-sroot" name="installed.state_root" placeholder="/home/owner/.example"></div>
+      <div class="field"><label for="r-sfile">State file, relative</label><input id="r-sfile" name="installed.state_file" placeholder="state.json"></div>
+      <div class="field"><label for="r-vroot">Versions directory</label><input id="r-vroot" name="installed.versions_root"></div>
+      <div class="field"><label for="r-bin">Program in a version, relative</label><input id="r-bin" name="installed.bin" placeholder="bin/example"></div>
+      <div class="field"><label for="r-platform">Release platform</label><input id="r-platform" name="installed.platform" placeholder="linux-x64"></div>
+      <div class="field"><label for="r-manifest">Release manifest, relative</label><input id="r-manifest" name="installed.manifest" placeholder="manifest.json"></div>
+      <div class="field"><label for="r-launcher">Release launcher, relative</label><input id="r-launcher" name="installed.launcher" placeholder="bin/example"><span class="note">Runtime-state and release readers read the app's own files; the app never runs.</span></div>
+      <div class="field"><label for="r-url">Version URL</label><input id="r-url" name="installed.url"></div>
+      <div class="field"><label for="r-pointer">JSON pointer</label><input id="r-pointer" name="installed.pointer" placeholder="/version"></div>
+      <div class="field"><label for="r-adapter">Upstream source</label><select id="r-adapter" name="upstream.adapter"><option value="">none</option><option>npm_registry</option><option>pypi</option><option>github_releases</option><option>http_json</option></select></div>
+      <div class="field"><label for="r-upkg">Upstream package</label><input id="r-upkg" name="upstream.package"></div>
+      <div class="field"><label for="r-repo">GitHub repo</label><input id="r-repo" name="upstream.repo" placeholder="owner/name"></div>
+      <div class="field"><label for="r-uurl">Upstream URL</label><input id="r-uurl" name="upstream.url"></div>
+      <div class="field"><label for="r-uptr">Upstream pointer</label><input id="r-uptr" name="upstream.pointer"></div>
+      <div class="field"><label for="r-scheme">Version scheme</label><select id="r-scheme" name="upstream.scheme"><option>semver</option><option>pep440</option><option>debian</option><option>calver</option><option>docker_digest</option><option>opaque</option></select></div>
+      <div class="field"><label for="r-channel">Channel</label><input id="r-channel" name="upstream.channel" value="stable"><span class="note">stable: every non-prerelease version. A dist-tag such as latest: exactly the one version that tag names.</span></div>
+      <div class="field"><label for="r-pin">Pin (optional)</label><input id="r-pin" name="upstream.constraint" placeholder=">=3, <4"></div>
+      <div class="field"><label for="r-xdata">Upstream data expected</label><input id="r-xdata" name="upstream.expect.data" placeholder="what the fetched document is; never read by the check"></div>
+      <div class="field"><label for="r-xver">Example version</label><input id="r-xver" name="upstream.expect.example_version"></div>
+      <div class="field"><label for="r-summary">What it is</label><input id="r-summary" name="about.summary"></div>
+      <div class="field"><label for="r-vendor">Vendor</label><input id="r-vendor" name="about.vendor"></div>
+      <div class="field"><label for="r-home">Homepage</label><input id="r-home" name="about.homepage" placeholder="https://"></div>
+      <div class="field"><label for="r-src">Source repository</label><input id="r-src" name="about.source_repo" placeholder="https://"></div>
+      <div class="field"><label for="r-method">Installed with</label><input id="r-method" name="about.install_method"></div>
+      <div class="field"><label for="r-ipath">Installed at</label><input id="r-ipath" name="about.install_path"></div>
+      <div class="field"><label for="r-docs">Docs, one https link per line</label><textarea id="r-docs" name="about.docs" data-lines rows="2"></textarea></div>
+      <div class="field"><label for="r-notes">Notes</label><textarea id="r-notes" name="about.notes" rows="3"></textarea></div>
+      <p class="msg note" role="status" aria-live="polite"></p>
+      <button class="primary" type="submit">Save record</button>
+    </form>
+  </details>
+  <details>
+    <summary>Use a custom command as a record's installed probe…</summary>
+    <form data-api="/api/records/{id}/custom-command" data-shape="custom" data-rev="{{ catalog_rev }}">
+      <div class="field"><label for="c-id">Record</label><select id="c-id" name="id" data-warning-target="c-warning" required>{% for (id, label, warning) in custom_targets %}<option value="{{ id }}" data-warning="{{ warning }}">{{ label }}</option>{% endfor %}</select></div>
+      <p class="status bad" role="note"><span id="c-warning">{% if let Some((_, _, w)) = custom_targets.first() %}{{ w }}{% endif %}</span> It is badged <b>Custom</b> everywhere, never run by assistant re-checks, and not run at all if the record's host or account changes until you trust it again. With a password turned on, saving asks for it if you have not entered it in the last 10 minutes.</p>
+      <div class="field"><label for="c-argv">Arguments, one per line</label><textarea id="c-argv" name="argv" data-lines rows="3" required></textarea></div>
+      <div class="field"><label for="c-re">Version pattern (optional)</label><input id="c-re" name="version_regex" placeholder="^tool (\S+)"></div>
+      <div class="field"><label><input type="checkbox" name="acknowledged"> I understand this command runs with the full rights of that account</label></div>
+      <p class="msg note" role="status" aria-live="polite"></p>
+      <button class="primary" type="submit">Trust and save</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

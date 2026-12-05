@@ -1,0 +1,1 @@
+{"label": "v1-am", "api": "anthropic-messages", "profile": "conntest", "scenario": "prompt", "providers": [{"name": "primary", "behavior": "ok"}], "settleTimeout": 30, "hold": 1}

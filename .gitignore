@@ -1,0 +1,9 @@
+target/
+node_modules/
+outputs/
+.state/
+.env
+.env.*
+!.env.example
+*.pem
+*.key

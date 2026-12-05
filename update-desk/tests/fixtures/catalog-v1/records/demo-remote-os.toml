@@ -1,0 +1,6 @@
+# Synthetic example: one OS package entry per host (inventory and evidence
+# only in v1).
+id = "demo-remote-os"
+name = "Demo remote OS packages"
+kind = "os_packages"
+host = "demo-remote"

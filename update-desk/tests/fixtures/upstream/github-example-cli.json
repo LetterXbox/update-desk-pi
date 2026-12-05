@@ -1,0 +1,6 @@
+[
+  { "tag_name": "v4.0.0-rc.1", "prerelease": true, "draft": false, "published_at": "2026-10-19T08:00:00Z" },
+  { "tag_name": "v3.5.0", "prerelease": false, "draft": false, "published_at": "2026-10-10T08:00:00Z" },
+  { "tag_name": "v3.6.0", "prerelease": false, "draft": true, "published_at": null },
+  { "tag_name": "3.4.0", "prerelease": false, "draft": false, "published_at": "2026-09-01T08:00:00Z" }
+]

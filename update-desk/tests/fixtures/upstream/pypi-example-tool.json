@@ -1,0 +1,10 @@
+{
+  "info": { "name": "example-tool", "version": "2.8.0" },
+  "releases": {
+    "2.7.0": [ { "filename": "example_tool-2.7.0-py3-none-any.whl", "yanked": false } ],
+    "2.8.0": [ { "filename": "example_tool-2.8.0-py3-none-any.whl", "yanked": false } ],
+    "2.9.0": [ { "filename": "example_tool-2.9.0-py3-none-any.whl", "yanked": true, "yanked_reason": "synthetic" } ],
+    "3.0.0": [],
+    "3.0.0rc1": [ { "filename": "example_tool-3.0.0rc1-py3-none-any.whl", "yanked": false } ]
+  }
+}

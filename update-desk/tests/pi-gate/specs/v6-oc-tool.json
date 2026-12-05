@@ -1,0 +1,1 @@
+{"label": "v6-oc-tool", "api": "openai-completions", "profile": "assistant", "scenario": "prompt", "settleTimeout": 30, "hold": 1, "providers": [{"name": "primary", "behavior": "tool"}]}

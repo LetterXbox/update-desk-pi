@@ -1,0 +1,256 @@
+## Update Desk Pi: profile debian13-stock 1, family cloud: PAM stacks and their module configuration (Batch 2.2).
+## Synthetic fixture from VM-0 (2026-11-16): the generic cloud image, build 20261015, after its first cloud-init boot.
+## Packages: libpam0g, libpam-modules, libpam-modules-bin, libpam-runtime 1.7.0-5; libpam-systemd 257.13-1~deb13u1.
+## Made by scripts/gen-profile-fixtures.py. Format: `### file <form> <path>` the
+## file's lines byte for byte, without those its consumer reads as blank or comment;
+## `### listing <dir>` names; `### absent <path>`; `### lines <key>` exact lines.
+## @PI@, @CONTROL@, @CONTROL_UID@, @CONTROL_HOME@ and @SESSION@ stand for the host's values.
+### listing /etc/pam.d
+chfn
+chpasswd
+chsh
+common-account
+common-auth
+common-password
+common-session
+common-session-noninteractive
+login
+newusers
+other
+passwd
+runuser
+runuser-l
+sshd
+su
+su-l
+sudo
+sudo-i
+### listing /usr/lib/pam.d
+polkit-1
+systemd-user
+## /etc/pam.d/chfn: dpkg owner passwd
+### file hash /etc/pam.d/chfn
+auth		sufficient	pam_rootok.so
+@include common-auth
+@include common-account
+@include common-session
+## /etc/pam.d/chpasswd: dpkg owner passwd
+### file hash /etc/pam.d/chpasswd
+@include common-password
+## /etc/pam.d/chsh: dpkg owner passwd
+### file hash /etc/pam.d/chsh
+auth       required   pam_shells.so
+auth		sufficient	pam_rootok.so
+@include common-auth
+@include common-account
+@include common-session
+## /etc/pam.d/common-account: owned by no dpkg file list
+### file hash /etc/pam.d/common-account
+account	[success=1 new_authtok_reqd=done default=ignore]	pam_unix.so 
+account	requisite			pam_deny.so
+account	required			pam_permit.so
+## /etc/pam.d/common-auth: owned by no dpkg file list
+### file hash /etc/pam.d/common-auth
+auth	[success=1 default=ignore]	pam_unix.so nullok
+auth	requisite			pam_deny.so
+auth	required			pam_permit.so
+## /etc/pam.d/common-password: owned by no dpkg file list
+### file hash /etc/pam.d/common-password
+password	[success=1 default=ignore]	pam_unix.so obscure yescrypt
+password	requisite			pam_deny.so
+password	required			pam_permit.so
+## /etc/pam.d/common-session: owned by no dpkg file list
+### file hash /etc/pam.d/common-session
+session	[default=1]			pam_permit.so
+session	requisite			pam_deny.so
+session	required			pam_permit.so
+session optional			pam_umask.so
+session	required	pam_unix.so 
+session	optional	pam_systemd.so 
+## /etc/pam.d/common-session-noninteractive: owned by no dpkg file list
+### file hash /etc/pam.d/common-session-noninteractive
+session	[default=1]			pam_permit.so
+session	requisite			pam_deny.so
+session	required			pam_permit.so
+session optional			pam_umask.so
+session	required	pam_unix.so 
+## /etc/pam.d/login: dpkg owner login
+### file hash /etc/pam.d/login
+auth       optional   pam_faildelay.so  delay=3000000
+auth       requisite  pam_nologin.so
+session [success=ok ignore=ignore module_unknown=ignore default=bad] pam_selinux.so close
+session    required     pam_loginuid.so
+session    optional   pam_motd.so motd=/run/motd.dynamic
+session    optional   pam_motd.so noupdate
+session [success=ok ignore=ignore module_unknown=ignore default=bad] pam_selinux.so open
+session       required   pam_env.so readenv=1
+session       required   pam_env.so readenv=1 envfile=/etc/default/locale
+@include common-auth
+auth       optional   pam_group.so
+session    required   pam_limits.so
+session    optional   pam_mail.so standard
+session    optional   pam_keyinit.so force revoke
+@include common-account
+@include common-session
+@include common-password
+## /etc/pam.d/newusers: dpkg owner passwd
+### file hash /etc/pam.d/newusers
+@include common-password
+## /etc/pam.d/other: dpkg owner libpam-runtime
+### file hash /etc/pam.d/other
+@include common-auth
+@include common-account
+@include common-password
+@include common-session
+## /etc/pam.d/passwd: dpkg owner passwd
+### file hash /etc/pam.d/passwd
+@include common-password
+## /etc/pam.d/runuser: dpkg owner util-linux
+### file hash /etc/pam.d/runuser
+auth		sufficient	pam_rootok.so
+session		optional	pam_keyinit.so revoke
+session		required	pam_limits.so
+session		required	pam_unix.so
+## /etc/pam.d/runuser-l: dpkg owner util-linux
+### file hash /etc/pam.d/runuser-l
+auth		include		runuser
+session		optional	pam_keyinit.so force revoke
+-session	optional	pam_systemd.so
+session		include		runuser
+## /etc/pam.d/sshd: dpkg owner openssh-server
+### file hash /etc/pam.d/sshd
+@include common-auth
+account    required     pam_nologin.so
+@include common-account
+session [success=ok ignore=ignore module_unknown=ignore default=bad]        pam_selinux.so close
+session    required     pam_loginuid.so
+session    optional     pam_keyinit.so force revoke
+@include common-session
+session    optional     pam_motd.so  motd=/run/motd.dynamic
+session    optional     pam_motd.so noupdate
+session    optional     pam_mail.so standard noenv # [1]
+session    required     pam_limits.so
+session    required     pam_env.so # [1]
+session    required     pam_env.so envfile=/etc/default/locale
+session [success=ok ignore=ignore module_unknown=ignore default=bad]        pam_selinux.so open
+@include common-password
+## /etc/pam.d/su: dpkg owner util-linux
+### file hash /etc/pam.d/su
+auth       sufficient pam_rootok.so
+session       required   pam_env.so readenv=1
+session       required   pam_env.so readenv=1 envfile=/etc/default/locale
+session    optional   pam_mail.so nopen
+session    required   pam_limits.so
+@include common-auth
+@include common-account
+@include common-session
+## /etc/pam.d/su-l: dpkg owner util-linux
+### file hash /etc/pam.d/su-l
+auth		include		su
+account		include		su
+password	include		su
+session		optional	pam_keyinit.so force revoke
+session		include		su
+## /etc/pam.d/sudo: dpkg owner sudo
+### file hash /etc/pam.d/sudo
+session    required   pam_limits.so
+@include common-auth
+@include common-account
+@include common-session-noninteractive
+## /etc/pam.d/sudo-i: dpkg owner sudo
+### file hash /etc/pam.d/sudo-i
+session    required   pam_limits.so
+@include common-auth
+@include common-account
+@include common-session
+## /usr/lib/pam.d/polkit-1: dpkg owner polkitd
+### file hash /usr/lib/pam.d/polkit-1
+@include common-auth
+@include common-account
+@include common-password
+session       required   pam_env.so readenv=1 user_readenv=0
+session       required   pam_env.so readenv=1 envfile=/etc/default/locale user_readenv=0
+@include common-session-noninteractive
+## /usr/lib/pam.d/systemd-user: dpkg owner systemd
+### file hash /usr/lib/pam.d/systemd-user
+@include common-account
+session  required pam_selinux.so close
+session  required pam_selinux.so nottys open
+session  required pam_loginuid.so
+session  required pam_limits.so
+@include common-session-noninteractive
+session  optional pam_keyinit.so force revoke
+session  optional pam_systemd.so
+## Module configuration that the checked stacks declare (pam_env, pam_limits, pam_group,
+## pam_unix and pam_umask, pam_systemd). /etc/default/locale is judged by rule, not
+## fixture: it records the installer's locale choice.
+## /etc/security/pam_env.conf: dpkg owner libpam-modules
+### file hash /etc/security/pam_env.conf
+## /etc/environment: owned by no dpkg file list
+### file hash /etc/environment
+## /etc/security/limits.conf: dpkg owner libpam-modules
+### file hash /etc/security/limits.conf
+## /etc/security/group.conf: dpkg owner libpam-modules
+### file hash /etc/security/group.conf
+## /etc/login.defs: dpkg owner login.defs
+### file hash /etc/login.defs
+MAIL_DIR        /var/mail
+LOG_UNKFAIL_ENAB	no
+LOG_OK_LOGINS		no
+HUSHLOGIN_FILE	.hushlogin
+ENV_SUPATH	PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ENV_PATH	PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+TTYPERM		0600
+ERASECHAR	0177
+KILLCHAR	025
+HOME_MODE	0700
+PASS_MAX_DAYS	99999
+PASS_MIN_DAYS	0
+PASS_WARN_AGE	7
+UID_MIN			 1000
+UID_MAX			60000
+SUB_UID_MIN		   100000
+SUB_UID_MAX		600100000
+SUB_UID_COUNT		    65536
+GID_MIN			 1000
+GID_MAX			60000
+SUB_GID_MIN		   100000
+SUB_GID_MAX		600100000
+SUB_GID_COUNT		    65536
+LOGIN_RETRIES		5
+LOGIN_TIMEOUT		60
+CHFN_RESTRICT		rwh
+ENCRYPT_METHOD YESCRYPT
+DEFAULT_HOME	yes
+NONEXISTENT	/nonexistent
+USERGROUPS_ENAB yes
+## /etc/systemd/logind.conf: dpkg owner systemd
+### file hash /etc/systemd/logind.conf
+[Login]
+### listing /etc/security/limits.d
+10-coredump-debian.conf
+## /etc/security/limits.d/10-coredump-debian.conf: dpkg owner systemd
+### file hash /etc/security/limits.d/10-coredump-debian.conf
+*               soft    core            0
+root            soft    core            0
+*               hard    core            infinity
+root            hard    core            infinity
+### listing /usr/lib/systemd/logind.conf.d
+unattended-upgrades-logind-maxdelay.conf
+## /usr/lib/systemd/logind.conf.d/unattended-upgrades-logind-maxdelay.conf: dpkg owner unattended-upgrades
+### file hash /usr/lib/systemd/logind.conf.d/unattended-upgrades-logind-maxdelay.conf
+[Login]
+InhibitDelayMaxSec=30
+### absent /etc/security/access.d
+### absent /etc/securetty
+### absent /etc/nologin
+### absent /run/nologin
+### absent /etc/selinux/config
+### absent /etc/systemd/logind.conf.d
+### absent /run/systemd/logind.conf.d
+### absent /usr/local/lib/systemd/logind.conf.d
+### absent /usr/share/systemd/logind.conf
+### absent /usr/lib/systemd/logind.conf
+### absent /etc/motd.d
+### absent /usr/lib/motd.d
+### absent /run/motd.d

@@ -1,0 +1,38 @@
+[package]
+name = "update-desk"
+description = "Update Desk: self-hosted software inventory with verified update evidence"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "update-desk"
+path = "src/main.rs"
+
+[dependencies]
+zeroize.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+ud-adapters.workspace = true
+ud-core.workspace = true
+ud-exec.workspace = true
+ud-sched.workspace = true
+ud-store.workspace = true
+ud-web.workspace = true
+
+[features]
+# Test-only fault points (DESIGN 5.7), for VM stage A's guest resets.
+# Never in a release build.
+test-faults = ["ud-store/test-faults"]
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+chrono.workspace = true
+rusqlite.workspace = true
+tempfile.workspace = true
+ud-secrets.workspace = true

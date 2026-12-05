@@ -1,0 +1,14 @@
+host = "demo-remote"
+id = "example-tool"
+kind = "app"
+name = "Example tool"
+
+[installed]
+package = "example-tool"
+template = "pip_version"
+
+[upstream]
+adapter = "pypi"
+channel = "stable"
+package = "example-tool"
+scheme = "pep440"

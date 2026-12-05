@@ -1,0 +1,1 @@
+{"label": "v6-am-tool", "api": "anthropic-messages", "profile": "assistant", "scenario": "prompt", "settleTimeout": 30, "hold": 1, "providers": [{"name": "primary", "behavior": "tool"}]}

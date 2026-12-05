@@ -1,0 +1,1 @@
+{"label": "v5-or", "api": "openai-responses", "profile": "assistant", "scenario": "double", "settleTimeout": 30, "hold": 1, "providers": [{"name": "primary", "behavior": "ok", "deltas": 40, "delta-ms": 250}]}

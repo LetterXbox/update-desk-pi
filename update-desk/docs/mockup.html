@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update Desk Pi — synthetic mockup</title>
+<!-- Static design mockup. All data is synthetic. Nothing here talks to a server. -->
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1017; --surface:#121a25; --surface-hover:#172231;
+  --line:#a3b8d41f; --line-strong:#a3b8d48c;
+  --ink:#e9eef5; --muted:#8d9db2; --accent:#7cd8e8; --on-accent:#0b1017;
+  --ok:#8fd3a0; --warn:#e9b981; --bad:#f0958d; --claim:#c3b1f5; --claim-bg:#202636;
+  --radius:10px; --row:44px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:light){:root{
+  color-scheme:light;
+  --bg:#f4f7fa; --surface:#ffffff; --surface-hover:#eaf0f6;
+  --line:#1a2b421f; --line-strong:#1a2b429c;
+  --ink:#0d1520; --muted:#4b596b; --accent:#0a6b7a; --on-accent:#ffffff;
+  --ok:#1d6a35; --warn:#8a4d00; --bad:#b02a1f; --claim:#5a3ea8; --claim-bg:#f1eefb;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/20px var(--sans)}
+.banner{margin:8px 24px;padding:6px 12px;border:1px dashed var(--warn);border-radius:var(--radius);color:var(--warn);font-size:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:var(--row);padding:12px 24px}
+header h1{font-size:15px;font-weight:600;letter-spacing:-.02em;margin:0}
+header .meta{color:var(--muted);font:12px/18px var(--mono);font-variant-numeric:tabular-nums}
+header .spacer{flex:1}
+button{min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--radius);background:transparent;color:var(--ink);font:500 13px var(--sans);cursor:pointer}
+button:hover{background:var(--surface-hover)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.5;cursor:not-allowed}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav.tabs{display:flex;gap:0 28px;padding:0 24px;border-bottom:1px solid var(--line)}
+nav.tabs button{height:40px;min-height:0;margin-bottom:-1px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted)}
+nav.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
+.layout{display:grid;grid-template-columns:1fr 380px;gap:16px;min-height:calc(100vh - 140px)}
+.layout.noasst{grid-template-columns:1fr}
+main{padding:20px 24px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:12px}
+.chip{color:var(--muted);font-size:12px}
+.chip b{color:var(--ink);font:500 12px var(--mono);font-variant-numeric:tabular-nums}
+.coverage{margin-bottom:12px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--radius);font-size:13px}
+table{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);border-collapse:separate;border-spacing:0;overflow:hidden}
+th,td{height:var(--row);padding:12px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+thead th{height:auto;border-top:0;color:var(--muted);font:500 11px/16px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+tr.group td{background:var(--bg);color:var(--muted);font-size:12px;font-weight:600}
+.ver{font:12px var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cap{color:var(--muted);font-size:12px}
+.st{display:inline-flex;gap:6px;align-items:center;font:500 12px var(--sans);white-space:nowrap}
+.st.upd{color:var(--ok)} .st.cant{color:var(--bad)} .st.major{color:var(--warn)} .st.none,.st.nochk{color:var(--muted)}
+.basket{position:sticky;bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end;min-height:var(--row);margin-top:16px;padding:6px 16px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius)}
+aside.asst{display:flex;flex-direction:column;min-height:0;margin:20px 24px 20px 0;background:var(--claim-bg);border:1px solid var(--line-strong);border-radius:var(--radius)}
+aside.asst h2{display:flex;gap:8px;align-items:center;margin:0;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+aside.asst h2 .cap{font-weight:400}
+.disclose{padding:8px 12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.msgs{display:flex;flex:1;flex-direction:column;gap:6px;padding:12px;overflow:auto}
+.msg{max-width:95%;padding:8px 10px;background:var(--surface);border-radius:var(--radius)}
+.msg.me{align-self:flex-end;border:1px solid var(--line)}
+.msg.ai{background:transparent;border:1px solid var(--line)}
+.tool{padding-left:8px;border-left:2px dashed var(--claim);color:var(--muted);font:11px var(--mono)}
+.proposal{padding:12px;border:1px dashed var(--claim);border-radius:var(--radius);font-size:13px}
+.compose{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+.compose input{flex:1}
+input,select{min-height:32px;padding:5px 10px;background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit}
+.panel{max-width:760px;margin:0 0 16px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.panel h2{margin:0 0 8px;font-size:14px;font-weight:600}
+.field{display:grid;grid-template-columns:160px 1fr;gap:8px 16px;align-items:center;margin:12px 0}
+.field label{color:var(--muted);font-size:12px;font-weight:500}
+.status{margin:12px 0;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--radius);font-size:13px}
+.status.ok{border-color:var(--ok);color:var(--ok)} .status.off{border-style:dashed;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{color:var(--muted);font-size:12px}
+.bill{margin:8px 0;padding:10px 12px;border:1px dashed var(--warn);border-radius:var(--radius);color:var(--warn);font-size:13px}
+dialog{width:94vw;max-width:880px;padding:0;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dbody{padding:16px}
+pre{max-height:200px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);font:12px var(--mono);overflow:auto}
+.hidden{display:none}
+@media (max-width:900px){.layout{grid-template-columns:1fr}aside.asst{margin:0 16px 16px;min-height:420px}.field{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="banner" role="note">Synthetic mockup · illustrative data only · hosts, versions and endpoints are fictional · nothing is sent</div>
+<header>
+  <h1>Update Desk</h1>
+  <span class="meta">Last check today 07:30 · 6 records · 1 couldn't verify · <a href="#" onclick="return false">run log</a></span>
+  <span class="meta">Schedule: <b>not set</b></span>
+  <span class="spacer"></span>
+  <button>Run check now</button>
+  <button id="toggleAsst" aria-pressed="true">Assistant</button>
+  <span class="meta">owner ▾</span>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-view="inventory">Inventory</button>
+  <button role="tab" aria-selected="false" data-view="batches">Batches</button>
+  <button role="tab" aria-selected="false" data-view="monitoring">Monitoring</button>
+  <button role="tab" aria-selected="false" data-view="settings">Settings</button>
+</nav>
+
+<div class="layout" id="layout">
+<main>
+  <!-- INVENTORY -->
+  <section data-pane="inventory">
+    <div class="chips" aria-label="Status filters">
+      <span class="chip">Update available <b>2</b></span>
+      <span class="chip">Major — review <b>1</b></span>
+      <span class="chip">Can't verify <b>1</b></span>
+      <span class="chip">No checker yet <b>1</b></span>
+      <span class="chip">No newer in channel <b>1</b></span>
+    </div>
+    <div class="coverage" role="status">demo-remote: offline since 06:58 (last observation kept) · upstream for example-service: rate-limited at 07:31</div>
+    <table>
+      <caption class="hidden">Inventory grouped by host</caption>
+      <thead><tr><th scope="col"><span class="hidden">Select</span></th><th scope="col">App</th><th scope="col">Installed</th><th scope="col">Latest eligible</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="5">demo-local · local transport</td></tr>
+        <tr><td><input type="checkbox" aria-label="Select Example CLI" checked></td>
+          <td>Example CLI<div class="cap">npm global · channel latest · pin 3.x</div></td>
+          <td class="ver">3.4.1<div class="cap">verified 07:30</div></td>
+          <td class="ver">→ 3.5.0<div class="cap">upstream 4.0.0 outside pin</div></td>
+          <td><span class="st upd">▲ Update available</span></td></tr>
+        <tr><td><input type="checkbox" aria-label="Example Lib not selectable" disabled></td>
+          <td>Example Lib<div class="cap">pip in app venv · stable</div></td>
+          <td class="ver">2.8.0<div class="cap">metadata only · 07:30</div></td>
+          <td class="ver">→ 2.9.1</td>
+          <td><span class="st upd">▲ Update available</span><div class="cap">Not selectable: installed version is metadata only, and pip can't freeze the artifact</div></td></tr>
+        <tr><td><input type="checkbox" aria-label="Example Tool not selectable" disabled></td>
+          <td>Example Tool<div class="cap">vendor archive · stable</div></td>
+          <td class="ver">1.12.0</td><td class="ver">2.0.0</td>
+          <td><span class="st major">◆ Major — review</span></td></tr>
+        <tr><td></td><td>OS packages<div class="cap">dpkg · 4 upgradable · lists 6 h old</div></td>
+          <td colspan="2" class="cap">expand for exact package=version list</td>
+          <td><span class="st none">● No newer in channel*</span><div class="cap">*security origin only</div></td></tr>
+        <tr class="group"><td colspan="5">demo-remote · ssh · offline</td></tr>
+        <tr><td><input type="checkbox" aria-label="Example Service not selectable" disabled></td>
+          <td>Example Service<div class="cap">HTTP /version · stable</div></td>
+          <td class="ver"><s>5.1.0</s><div class="cap">historical · 2 days old</div></td>
+          <td class="ver">—</td>
+          <td><span class="st cant">× Can't verify</span><div class="cap">host offline</div></td></tr>
+        <tr><td></td><td>Example Agent<div class="cap">no installed reader configured</div></td>
+          <td class="ver">unknown</td><td class="ver">0.9.3</td>
+          <td><span class="st nochk">○ No checker yet</span></td></tr>
+      </tbody>
+    </table>
+    <div class="basket"><span aria-live="polite">1 selected</span><button class="primary" id="openReview">Review</button></div>
+  </section>
+
+  <!-- BATCHES -->
+  <section data-pane="batches" class="hidden">
+    <div class="coverage" role="status"><b>demo-local/npm_global is quarantined</b> since 2026-10-22 06:51: batch b-20261022-2QXA lost track of an installer that may still be running. Batches needing it wait. Last advisory check 06:58: no holder seen (this does not prove the installer has finished). <button>Check quiescence</button> <button>Lift quarantine…</button></div>
+    <div class="panel">
+      <h2>b-20261021-3HFA · partial</h2>
+      <p class="note">Approved 2026-10-21 08:02 · executor: Update Desk · snapshot sha256 <span class="ver">9c41…e07b</span> · 1 of 2 items verified</p>
+      <table><thead><tr><th>Item</th><th>Claim</th><th>Verification</th></tr></thead><tbody>
+        <tr><td>Example CLI 3.4.0 → 3.4.1<div class="cap">demo-local · npm, top-level artifact fixed</div></td><td class="cap">Step output: exit 0</td><td><span class="st upd">● Installed 3.4.1</span><div class="cap">independent probe 08:04</div></td></tr>
+        <tr><td>Example Helper 2.0.1 → 2.1.0<div class="cap">demo-local · npm, top-level artifact fixed</div></td><td class="cap">Step output: exit 0</td><td><span class="st major">! Step reported success — not confirmed</span><div class="cap">verify_mismatch · probe read 2.0.1</div></td></tr>
+      </tbody></table>
+      <p class="note">Verification observes the version string and executable path only. Health not checked · Backup restore not tested.</p>
+    </div>
+  </section>
+
+  <!-- MONITORING -->
+  <section data-pane="monitoring" class="hidden">
+    <div class="coverage">Proposed configuration · not saved. Nothing runs on a schedule until you save scope and set a schedule.</div>
+    <div class="panel">
+      <div class="row"><b>Scope</b><span class="spacer"></span><button class="primary">Save scope</button></div>
+      <p class="note">Each switch below shows <i>proposed</i> until saved.</p>
+      <div class="field"><label>Schedule</label><div class="row"><span>Not set</span><button>Set daily time…</button></div></div>
+      <div class="field"><label>Timezone</label><div class="row"><select aria-label="Timezone"><option>Choose an IANA timezone…</option></select><span class="note">No timezone is preselected.</span></div></div>
+      <div class="field"><label>Suggestions</label><div class="note">3 unsaved suggestions from assistant discovery on demo-local (built-in templates only) · <a href="#" onclick="return false">accept or dismiss</a></div></div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <div class="row"><b>Hosts</b><span class="spacer" style="flex:1"></span><button>Add host…</button></div>
+      <table><thead><tr><th scope="col">Host</th><th scope="col">Transport</th><th scope="col">Runs as</th><th scope="col">Host key</th></tr></thead><tbody>
+        <tr><td>demo-local</td><td>local</td><td class="ver">demo (uid 1000)</td><td class="cap">—</td></tr>
+        <tr><td>demo-remote</td><td class="ver">ssh demo@demo-remote.example:22</td><td class="ver">demo (uid 1000) · observed 06:40</td>
+          <td class="ver">SHA256:Xq3…f8 <span class="cap">enrolled 2026-10-20 · <a href="#" onclick="return false">re-enroll</a></span></td></tr>
+      </tbody></table>
+      <p class="note">SSH uses its own known_hosts and ignores your ssh_config. The remote account is not a sandbox: anything it can do, a custom command can do.</p>
+      <div class="row" style="margin-top:12px"><b>Records</b><span class="spacer" style="flex:1"></span><button>Add record…</button></div>
+      <table><thead><tr><th scope="col">Record</th><th scope="col">Installed probe</th><th scope="col">Update method</th></tr></thead><tbody>
+        <tr><td>Example CLI</td><td class="ver">registry_version example-cli<div class="cap">argv from the shipped probe registry</div></td><td class="ver">npm_global_install · top-level artifact fixed</td></tr>
+        <tr><td>Example Tool <span class="st nochk">Custom</span></td><td class="ver">["/opt/example-tool/bin/tool-version"]<div class="cap">trusted by owner 2026-10-19 · never run by assistant re-checks</div></td><td class="ver">vendor_archive · artifact fixed</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-pane="settings" class="hidden">
+    <div class="panel" aria-labelledby="sa">
+      <h2 id="sa">Assistant provider</h2>
+      <p class="note">Optional. Update Desk works without an assistant. The assistant runs Pi, a separate Node.js program (Node.js ≥ 22.19, Pi 1.7.0 exactly). <b>Detected: Pi 1.7.0 (validated).</b></p>
+      <div class="row"><span class="note">Mockup state:</span>
+        <button id="stConfigured" aria-pressed="true">Configured</button><button id="stEmpty" aria-pressed="false">Not configured</button></div>
+
+      <div id="keyStatus" class="status ok">Key configured for <span class="ver">https://llm.example</span> · saved 2026-10-22 07:12 · hint <span class="ver">…7Q2f</span> · stored in OS keyring · configuration rev 4</div>
+
+      <div class="field"><label for="prov">Provider</label>
+        <select id="prov"><option>Example Provider A</option><option>Example Provider B</option><option selected>OpenAI-compatible endpoint</option><option disabled>Anthropic-compatible endpoint — not supported with this Pi version</option></select>
+        <div class="note">Fixed providers hide this address unless they allow an override.</div></div>
+      <div class="field" id="baseRow"><label for="base">API base URL</label>
+        <div><input id="base" value="https://llm.example/v1" size="40"><div class="note">HTTPS required (plain HTTP only for 127.0.0.1 or [::1]). No user names, query strings or fragments. Changing the provider or this address asks whether to use the saved key with the new destination.</div></div></div>
+      <div class="field"><label for="model">Model</label>
+        <div><input id="model" value="example-model-medium" list="models" size="30"><datalist id="models"><option>example-model-small</option><option>example-model-medium</option></datalist>
+        <div class="note">Suggestions come from the local Pi model catalog.</div></div></div>
+      <div class="field"><label for="key">API key</label>
+        <div><input id="key" type="password" autocomplete="off" placeholder="Paste a new key to replace" size="40">
+        <div class="note">Write-only. The saved key is never shown, logged or sent to the assistant chat.</div></div></div>
+      <div class="row">
+        <button class="primary" id="saveSettingsBtn">Save settings</button>
+        <button id="saveBtn">Replace key…</button>
+        <button class="danger" id="delBtn">Delete key…</button>
+        <button id="checkBtn">Check settings</button>
+      </div>
+      <p class="note" id="saveHint">Save settings changes provider, address and model without touching the key.</p>
+      <div id="checkOut" class="status off hidden" role="status"></div>
+
+      <h3>Connection test</h3>
+      <div class="bill"><label><input type="checkbox" id="ack"> This sends one short request to <b>llm.example</b> using <b>example-model-medium</b>. Your provider may charge for it.</label></div>
+      <button id="testBtn" disabled>Send test request</button>
+      <div id="testOut" class="status off hidden" role="status"></div>
+      <p class="note">Saving, replacing or deleting a key, or using it with a new address, asks for your password if you have not entered it in the last 10 minutes. Any saved change stops a running assistant session.</p>
+    </div>
+  </section>
+</main>
+
+<aside class="asst" id="asst" aria-label="Assistant">
+  <h2>Assistant <span class="cap">· example-model-medium via Pi</span></h2>
+  <div class="disclose">Messages and the inventory data the assistant reads are sent to llm.example. A reply can take several requests. The assistant can read, re-check and propose. Only you approve.</div>
+  <div class="row disclose"><span>Mockup state:</span><button id="asIdle" aria-pressed="true">Idle</button><button id="asRun" aria-pressed="false">Running</button><span class="spacer" style="flex:1"></span><button>End session</button></div>
+  <div class="msgs" aria-live="polite">
+    <div class="msg me">What changed in Example CLI 3.5.0, and is it safe to take?</div>
+    <div class="tool">ud_release_notes_get(example-cli, 3.4.1 → 3.5.0)</div>
+    <div class="tool">ud_evidence_get(example-cli)</div>
+    <div class="msg ai">3.5.0 adds a <code>--json</code> output flag and fixes a config-path bug. The official notes mention no migration. Installed 3.4.1 was verified at 07:30. 4.0.0 exists but is outside your 3.x pin.<div class="cap">AI explanation · may be inaccurate · read official notes</div></div>
+    <div class="proposal"><b>Proposed by assistant</b> · draft basket<br>Example CLI 3.4.1 → 3.5.0 on demo-local<br><span class="cap">Not reviewed, not approved. Open Review to check and approve.</span></div>
+    <div class="msg me">Go ahead and approve it.</div>
+    <div class="msg ai">I can't approve updates. Open <b>Review</b>; the approval button there freezes the exact plan.</div>
+  </div>
+  <div id="runStatus" class="tool hidden" role="status" style="margin:0 12px">Assistant is working · 2 requests so far · Send is disabled until this reply finishes</div>
+  <form class="compose" onsubmit="return false"><input id="asMsg" aria-label="Message the assistant" placeholder="Ask about an update…"><button id="asSend">Send</button><button id="asStop" class="danger hidden" type="button">Stop</button></form>
+</aside>
+</div>
+
+<dialog id="review" aria-labelledby="rv">
+  <header><h1 id="rv">Review 1 update</h1><span class="spacer"></span><button id="closeReview" aria-label="Close">Close</button></header>
+  <div class="dbody">
+    <table><thead><tr><th>Host</th><th>App</th><th>Installed → target</th><th>Artifact</th><th>Plan</th></tr></thead><tbody>
+      <tr><td>demo-local</td><td>Example CLI<div class="cap">Proposed by assistant</div></td>
+        <td class="ver">3.4.1 → 3.5.0<div class="cap">evidence 11 min old</div></td>
+        <td class="ver">@example/cli 3.5.0<div class="cap">tarball downloaded and checked against registry integrity sha512-…Q1w=</div></td>
+        <td class="cap">1 install step · no backup · no restart</td></tr>
+    </tbody></table>
+    <p class="note">Destination: demo-local · local transport · runs as <span class="ver">demo (uid 1000)</span></p>
+    <p class="note">Frozen steps (exact argv and environment):</p>
+    <pre>i1.s1  ["/usr/bin/npm","install","--global","&lt;state&gt;/artifacts/3f9a…c2.tgz"]
+       env PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 HOME=/home/demo
+verify ["/usr/local/bin/example-cli","--version"] expects 3.5.0 (version and path only)</pre>
+    <p class="note"><b>Artifact guarantee: top-level package only.</b> The Example CLI tarball is fixed by hash; its dependencies are resolved by npm when it installs. Health not checked · Backup restore not tested.</p>
+    <div class="field"><label>Who runs it</label><div>Update Desk <span class="note">(the assistant can propose updates but never runs them)</span></div></div>
+    <div class="field"><label>Approval expires</label><div>24 hours after approval <span class="note">(product default, change in Settings)</span></div></div>
+    <p class="note">Stops an item if: destination, host key or effective user differs · installed version or path differs before a step · artifact differs · a backup fails · approval expired, stopped or revoked · the clock moved backwards.</p>
+    <div class="row"><span class="spacer" style="flex:1"></span><button id="closeReview2">Cancel</button><button class="primary">Approve and run 1 update…</button></div>
+    <p class="note">Approval asks for your password and records an immutable snapshot with its SHA-256.</p>
+  </div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+$$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('[data-pane]').forEach(p=>p.classList.toggle('hidden',p.dataset.pane!==b.dataset.view));
+}));
+$('#toggleAsst').addEventListener('click',e=>{
+  const on=e.currentTarget.getAttribute('aria-pressed')!=='true';
+  e.currentTarget.setAttribute('aria-pressed',on);
+  $('#asst').classList.toggle('hidden',!on); $('#layout').classList.toggle('noasst',!on);
+});
+const dlg=$('#review');
+$('#openReview').onclick=()=>dlg.showModal();
+$('#closeReview').onclick=$('#closeReview2').onclick=()=>dlg.close();
+function setState(configured){
+  $('#stConfigured').setAttribute('aria-pressed',configured);$('#stEmpty').setAttribute('aria-pressed',!configured);
+  const ks=$('#keyStatus');
+  ks.className='status '+(configured?'ok':'off');
+  ks.innerHTML=configured?'Key configured for <span class="ver">https://llm.example</span> · saved 2026-10-22 07:12 · hint <span class="ver">…7Q2f</span> · stored in OS keyring · configuration rev 4'
+    :'No key configured. The assistant is off; inventory, review and updates still work.';
+  $('#saveBtn').textContent=configured?'Replace key…':'Save settings and key';
+  $('#saveBtn').classList.toggle('primary',!configured);
+  $('#saveSettingsBtn').classList.toggle('hidden',!configured);
+  $('#saveHint').textContent=configured?'Save settings changes provider, address and model without touching the key.':'Saves provider, address, model and key together.';
+  $('#delBtn').classList.toggle('hidden',!configured);
+  $('#checkOut').classList.add('hidden');
+  $('#key').placeholder=configured?'Paste a new key to replace':'Paste your API key';
+  $('#ack').checked=false;$('#testBtn').disabled=true;$('#ack').disabled=!configured;
+  $('#testOut').classList.add('hidden');
+}
+function setRun(r){$('#asIdle').setAttribute('aria-pressed',!r);$('#asRun').setAttribute('aria-pressed',r);
+  $('#runStatus').classList.toggle('hidden',!r);$('#asSend').disabled=r;$('#asMsg').disabled=r;$('#asStop').classList.toggle('hidden',!r);}
+$('#asIdle').onclick=()=>setRun(false);$('#asRun').onclick=()=>setRun(true);$('#asStop').onclick=()=>setRun(false);
+$('#stConfigured').onclick=()=>setState(true);$('#stEmpty').onclick=()=>setState(false);
+$('#checkBtn').onclick=()=>{const o=$('#checkOut'),c=$('#stConfigured').getAttribute('aria-pressed')==='true';
+  o.textContent=c?'Checked locally. Pi 1.7.0 found, key present in OS keyring, base URL valid, model is in Pi\'s local catalog. The provider was not contacted.'
+    :'Checked locally. Pi 1.7.0 found, settings valid, no key saved. The provider was not contacted.';
+  o.classList.remove('hidden');};
+$('#ack').onchange=e=>$('#testBtn').disabled=!e.target.checked;
+$('#testBtn').onclick=()=>{const o=$('#testOut');o.classList.remove('hidden');o.className='status ok';
+  o.textContent='Illustrative: Provider responded at 07:14:09 through Pi 1.7.0 (model example-model-medium, 9 tokens, configuration rev 4). Answer quality is not assessed.';};
+</script>
+</body>
+</html>

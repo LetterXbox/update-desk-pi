@@ -1,0 +1,25 @@
+# Synthetic example: a runtime installed from the OS packages, its version
+# read from dpkg's records and its candidate from apt.
+id = "demo-node"
+name = "Node.js runtime"
+kind = "app"
+host = "demo-local"
+card_version = 2
+
+[installed]
+template = "dpkg_version"
+package = "nodejs"
+
+[upstream]
+adapter = "apt_candidate"
+package = "nodejs"
+scheme = "debian"
+channel = "stable"
+
+[update]
+kind = "apt"
+packages = ["nodejs"]
+
+[health]
+
+[backup]

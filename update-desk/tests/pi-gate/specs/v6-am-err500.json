@@ -1,0 +1,1 @@
+{"label": "v6-am-err500", "api": "anthropic-messages", "profile": "conntest", "scenario": "prompt", "settleTimeout": 60, "hold": 2, "providers": [{"name": "primary", "behavior": "err500"}]}

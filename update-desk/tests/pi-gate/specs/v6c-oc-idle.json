@@ -1,0 +1,1 @@
+{"label": "v6c-oc-idle", "api": "openai-completions", "profile": "assistant", "scenario": "prompt", "model": {"promptCache": {"short": 30}, "cost": {"input": 10, "output": 10, "cacheRead": 1, "cacheWrite": 12.5}, "contextWindow": 2000000}, "settleTimeout": 30, "hold": 70, "providers": [{"name": "primary", "behavior": "ok", "usage-input": 1000000}], "settings": "default"}

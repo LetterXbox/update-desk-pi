@@ -1,0 +1,1 @@
+{"label": "b5-openai", "profile": "assistant", "scenario": "double", "settleTimeout": 30, "hold": 1, "providers": [{"name": "primary", "behavior": "ok", "deltas": 40, "delta-ms": 250}], "api": "openai-responses", "provider": "openai", "modelId": "gpt-4.1-mini", "keyEnv": "OPENAI_API_KEY", "keyPrefix": "sk-ud-test-"}

@@ -1,0 +1,41 @@
+## Update Desk Pi: profile debian13-stock 1, family netinst: the polkit authority, its rules and activation (Batch 2.5).
+## Synthetic fixture from VM-0 (2026-11-16): the Debian 13.7 netinst ISO (standard and SSH server tasks), with the sudo prerequisite.
+## Packages: polkitd 126-2 on cloud only; dbus 1.16.2-2.
+## Made by scripts/gen-profile-fixtures.py. Format: `### file <form> <path>` the
+## file's lines byte for byte, without those its consumer reads as blank or comment;
+## `### listing <dir>` names; `### absent <path>`; `### lines <key>` exact lines.
+## @PI@, @CONTROL@, @CONTROL_UID@, @CONTROL_HOME@ and @SESSION@ stand for the host's values.
+## The absence form: polkitd not installed, the unit not loaded, no activation file;
+## the stray stock files shipped by systemd and dpkg are accepted.
+### listing /usr/share/polkit-1/rules.d
+systemd-networkd.rules
+## /usr/share/polkit-1/rules.d/systemd-networkd.rules: dpkg owner systemd
+### file js /usr/share/polkit-1/rules.d/systemd-networkd.rules
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.freedesktop.hostname1.set-hostname" ||
+         action.id == "org.freedesktop.hostname1.get-product-uuid" ||
+         action.id == "org.freedesktop.timedate1.set-timezone") &&
+        subject.user == "systemd-network") {
+        return polkit.Result.YES;
+    }
+});
+### lines polkit.service
+BusName=
+DropInPaths=
+FragmentPath=
+Id=polkit.service
+LoadState=not-found
+Type=
+UnitFileState=
+### absent /etc/polkit-1/rules.d
+### absent /run/polkit-1/rules.d
+### absent /usr/local/share/polkit-1/rules.d
+### absent /usr/lib/polkit-1/rules.d
+### absent /etc/polkit-1/localauthority
+### absent /etc/polkit-1/localauthority.conf.d
+### absent /var/lib/polkit-1
+### absent /var/lib/polkit-1/localauthority
+### absent /etc/polkit-1
+### absent /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service
+### absent /usr/share/dbus-1/system.d/org.freedesktop.PolicyKit1.conf
+### absent /etc/dbus-1/system.d/org.freedesktop.PolicyKit1.conf

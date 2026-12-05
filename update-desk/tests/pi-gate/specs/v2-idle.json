@@ -1,0 +1,1 @@
+{"label": "v2-idle", "api": "openai-completions", "profile": "assistant", "scenario": "idle", "providers": [{"name": "primary", "behavior": "ok"}], "hold": 120}

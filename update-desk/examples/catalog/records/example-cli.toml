@@ -1,0 +1,45 @@
+# Synthetic example: a globally installed npm CLI, its version read from its
+# own package.json as a file (no program runs to read it).
+id = "example-cli"
+name = "Example CLI"
+kind = "app"
+host = "demo-local"
+coordination_group = "example-cli"
+card_version = 2
+
+# Descriptive (record card): what the app is and where it comes from.
+[about]
+summary = "Command-line client for the Example service."
+vendor = "Example Org"
+homepage = "https://example.invalid/cli"
+source_repo = "https://github.com/example/cli"
+install_method = "npm global package"
+install_path = "/usr/local/lib/node_modules/@example/cli"
+docs = ["https://example.invalid/cli/docs/upgrade"]
+notes = "Upgrade guide asks to re-run `example login` after a major release."
+
+[installed]
+template = "file_version"
+root = "/usr/local/lib/node_modules/@example/cli"
+path = "package.json"
+parser = { kind = "json_pointer", pointer = "/version" }
+
+[upstream]
+adapter = "npm_registry"
+package = "@example/cli"
+scheme = "semver"
+channel = "latest"                     # npm dist-tag
+pin = ">=3, <4"                        # outside: Major, review
+
+[update]
+kind = "npm"
+package = "@example/cli"
+prefix = "/usr/local"
+
+[health]
+
+[backup]
+
+[notes]
+adapter = "github_releases"
+repo = "example/cli"
