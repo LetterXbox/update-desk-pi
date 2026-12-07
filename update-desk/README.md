@@ -1,8 +1,8 @@
 # Update Desk Pi
 
-Update Desk Pi is a self-hosted web page written in Rust that shows what software runs on your machines, whether a newer version exists, and how each piece updates. An optional Pi assistant discovers installed software read-only and returns record cards. Version checks and updates run as deterministic code without a model.
+> **Archived (2026-12-07).** This project was retired in favor of a biweekly read-only scheduled audit run in a general-purpose coding-agent harness with interactive owner approval. See the [repository README](../.github/README.md) for the rationale and template.
 
-> **Status: early development, single-maintainer homelab use.** Do not use it on machines you cannot afford to break.
+Update Desk Pi is a self-hosted web page written in Rust that shows what software runs on your machines, whether a newer version exists, and how each piece updates. An optional Pi assistant discovers installed software read-only and returns record cards. Version checks and updates run as deterministic code without a model.
 
 **What exists in v0.1.0.** Inventory tracking, deterministic version checks, owner sign-in and reverse-proxy authentication, Monitoring editors, a daily check schedule, GUI provider and API-key settings, read-only Pi discovery with deterministic checker-accepted record cards, SSH host enrollment, and the static root wrapper (`ud-root`) and account helper (`ud-xfer`). Running `serve` without `--updates` is monitor-only. Running `serve --updates` enables deterministic updates with post-update health checks and restore for three methods: a host's system packages row, individual apt items, and npm packages in an enrolled per-user account's own prefix.
 
